@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { updateDb, newId, saveImages } from "@/lib/db";
 
-const TYPES = ["Ring", "Earrings", "Bracelet", "Other"];
+const TYPES = ["Ring", "Earrings", "Chain", "Bracelet", "Other"];
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 
 export async function POST(req) {
@@ -22,7 +22,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Please choose a type of ornament." }, { status: 400 });
     }
 
-    const images = await saveImages(form.getAll("images"), 5);
+    const images = await saveImages(form.getAll("images"), 5, { crop: false });
     const request = {
       id: newId(),
       createdAt: new Date().toISOString(),

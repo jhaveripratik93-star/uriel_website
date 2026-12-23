@@ -2,13 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-body { @apply bg-ivory-100 text-forest-950 font-sans antialiased; }
+/* Design system adapted from engagengrow.com (landing_v2.html), with peacock green as the accent. */
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { @apply bg-ivory-100 font-sans text-ink antialiased; line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3 { @apply font-serif font-medium; letter-spacing: -0.01em; line-height: 1.12; }
+  :focus-visible { outline: 2px solid theme("colors.peacock.500"); outline-offset: 3px; }
+  ::selection { @apply bg-peacock-100 text-ink; }
+}
+
+/* Used by the showcase's progress line (set inline, so Tailwind won't generate it) */
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Hide scrollbars on sliders (they scroll by touch, arrows and keyboard) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @layer components {
-  .eyebrow { @apply text-xs uppercase tracking-[0.35em] text-forest-700; }
-  .btn-gold { @apply inline-block bg-gold-500 text-forest-900 px-8 py-3.5 text-sm tracking-[0.2em] uppercase transition hover:bg-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2; }
-  .btn-green { @apply inline-block bg-forest-800 text-ivory-200 px-8 py-3.5 text-sm tracking-[0.2em] uppercase transition hover:bg-forest-700 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2; }
-  .field { @apply w-full border border-forest-700/40 bg-ivory-50 px-4 py-3 text-sm outline-none focus:border-forest-700 focus:ring-1 focus:ring-forest-700; }
-  .label { @apply mb-1 block text-xs uppercase tracking-widest text-forest-700; }
+  .wrap { @apply mx-auto max-w-wrap px-6; }
+
+  /* ── Type ── */
+  .eyebrow { @apply block text-xs font-semibold uppercase text-peacock-600; letter-spacing: 0.32em; }
+  .on-dark .eyebrow { @apply text-peacock-400; }
+  .h1 { font-size: clamp(38px, 5.6vw, 64px); }
+  .h2 { font-size: clamp(30px, 4vw, 46px); @apply mt-3.5; }
+  .h1 em, .h2 em, h3 em { @apply italic text-peacock-600; }
+  .on-dark .h1 em, .on-dark .h2 em, .on-dark h3 em { @apply text-peacock-400; }
+  .lead { @apply mt-5 max-w-[560px] text-lg text-ink-soft; }
+  .on-dark .lead { color: rgba(242, 236, 223, 0.82); }
+  .on-dark { @apply text-ivory-200; }
+  .on-dark h1, .on-dark h2, .on-dark h3 { @apply text-ivory-50; }
+
+  /* ── Buttons: one primary style, one quiet style (as on engagengrow) ── */
+  .btn { @apply inline-flex cursor-pointer items-center justify-center gap-2.5 rounded border border-transparent px-[30px] py-[15px] text-[13px] font-semibold uppercase leading-none no-underline transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; letter-spacing: 0.16em; }
+  .btn-peacock { @apply btn bg-peacock-400 text-ink-950 hover:bg-peacock-300; }
+  .btn-ink { @apply btn bg-ink-900 text-ivory-100 hover:bg-ink-700; }
+  .btn-line { @apply btn border-current bg-transparent hover:bg-peacock-500/10; }
+  /* Older names, still used by the owner dashboard and forms */
+  .btn-green { @apply btn-ink; }
+  .btn-outline { @apply btn-line text-ink; }
+  .btn-gold { @apply btn-peacock; }
+
+  /* Text link with an arrow that slides on hover */
+  .link-arrow { @apply inline-flex items-center gap-2 text-[12px] font-semibold uppercase text-peacock-700 no-underline transition-colors hover:text-ink; letter-spacing: 0.16em; }
+  .link-arrow::after { content: "→"; @apply transition-transform duration-200; }
+  .link-arrow:hover::after { transform: translateX(4px); }
+  .on-dark .link-arrow { @apply text-peacock-400 hover:text-ivory-50; }
+
+  /* ── Sections ── */
+  .block-pad { @apply py-[84px] sm:py-[120px]; }
+  .alt { @apply border-y border-line bg-ivory-50; }
+  .dark { @apply bg-ink-900 text-ivory-200; }
+  .hero-bg { background: radial-gradient(120% 80% at 50% 0%, theme("colors.ink.700") 0%, theme("colors.ink.900") 55%, theme("colors.ink.950") 100%); }
+
+  /* A screenshot-style photo: fine border, rounded corners, soft shadow */
+  .shot { @apply overflow-hidden rounded-md border border-line bg-white shadow-shot; }
+  /* Tinted panel offset behind a photo (engagengrow's .story-pic::before) */
+  .offset-panel { @apply relative; }
+  .offset-panel::before { content: ""; @apply absolute rounded-md bg-peacock-100; inset: 8% 4% -6% 10%; z-index: 0; }
+  .offset-panel.rev::before { inset: 8% 10% -6% 4%; }
+  @media (min-width: 1024px) {
+    .offset-panel::before { inset: 10% -4% -7% 14%; }
+    .offset-panel.rev::before { inset: 10% 14% -7% -4%; }
+  }
+  .offset-panel > * { @apply relative z-[1]; }
+
+  /* List with a short accent dash before each item */
+  .checks { @apply mt-8 grid list-none gap-3.5; }
+  .checks li { @apply relative pl-[30px] text-ink-soft; }
+  .checks li::before { content: ""; @apply absolute left-0 top-[11px] h-px w-4 bg-peacock-500; }
+  .on-dark .checks li { color: rgba(242, 236, 223, 0.82); }
+
+  /* Pill tabs */
+  .pill { @apply inline-flex items-center rounded-full border border-line px-[18px] py-2.5 text-[13px] font-medium text-ink-soft no-underline transition-colors hover:border-peacock-500 hover:text-ink; }
+  .pill[aria-current="page"], .pill[aria-selected="true"] { @apply border-ink-900 bg-ink-900 text-ivory-100; }
+  .on-dark .pill { @apply border-ivory-200/25 text-ivory-200/85 hover:border-peacock-400 hover:text-ivory-50; }
+  .on-dark .pill[aria-current="page"] { @apply border-peacock-400 bg-peacock-400 text-ink-950; }
+
+  /* ── Forms ── */
+  .label { @apply mb-2 block text-[11px] font-semibold uppercase text-ink-soft; letter-spacing: 0.2em; }
+  .field { @apply w-full rounded border border-line-strong bg-white px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ink-700 focus:shadow-[0_0_0_3px_rgba(29,74,65,.15)]; }
+  .form-card { @apply rounded-md border-t-[3px] border-peacock-500 bg-ivory-50 px-6 py-8 text-ink shadow-deep sm:px-10 sm:py-11; }
+  .on-dark .form-card h1, .on-dark .form-card h2, .on-dark .form-card h3 { @apply text-ink; }
+  .on-dark .form-card .eyebrow { @apply text-peacock-600; }
+
+  /* Small dark floating label card (engagengrow's .float) */
+  .float-card { @apply rounded-md border border-peacock-400/40 bg-ink-950/90 px-5 py-4 text-left text-ivory-100 shadow-[0_18px_40px_rgba(0,0,0,.35)] backdrop-blur; }
+  .float-card small { @apply block text-[10px] font-semibold uppercase text-peacock-400; letter-spacing: 0.24em; }
+
+  /* Line icons */
+  .ico { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fade-up { animation: none !important; }
 }

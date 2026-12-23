@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PromoBanner from "@/components/PromoBanner";
-import DesignCard from "@/components/DesignCard";
+import ItemsTab from "./ItemsTab";
+import CollectionsTab from "./CollectionsTab";
+import SiteTab from "./SiteTab";
 
 // Shows a local preview URL for a chosen file, falling back to the saved one.
 function useFilePreview(initial = "") {
@@ -18,8 +20,8 @@ function useFilePreview(initial = "") {
 
 function PreviewBox({ title, children }) {
   return (
-    <div className="mt-8 border border-gold-500">
-      <p className="bg-gold-500 px-4 py-2 text-xs uppercase tracking-[0.25em] text-forest-900">
+    <div className="mt-8 border border-peacock-500">
+      <p className="bg-peacock-500 px-4 py-2 text-xs uppercase tracking-[0.25em] text-ivory-50">
         Live preview · {title} <span className="opacity-70">(not saved until you click Save)</span>
       </p>
       <div className="overflow-hidden bg-ivory-100">{children}</div>
@@ -85,48 +87,6 @@ function PromoEditor({ promo, busy, onSubmit }) {
   );
 }
 
-function DesignEditor({ busy, onSubmit }) {
-  const [v, setV] = useState({ title: "", category: "Ring", description: "" });
-  const img = useFilePreview("");
-  const set = (k) => (e) => setV((p) => ({ ...p, [k]: e.target.value }));
-
-  return (
-    <div>
-      <form
-        onSubmit={async (e) => {
-          const ok = await onSubmit(e);
-          if (ok) { setV({ title: "", category: "Ring", description: "" }); img.onFile({ target: { files: [] } }); }
-        }}
-        className="space-y-5"
-      >
-        <p className="text-sm text-forest-800">Add a new piece to the &quot;New Designs&quot; section of the home page (the latest 8 are shown).</p>
-        <div className="grid gap-5 sm:grid-cols-3">
-          <div className="sm:col-span-2">
-            <label htmlFor="dTitle" className="label">Design name *</label>
-            <input id="dTitle" name="title" required maxLength={100} value={v.title} onChange={set("title")} className="field" />
-          </div>
-          <div>
-            <label htmlFor="dCategory" className="label">Category</label>
-            <select id="dCategory" name="category" value={v.category} onChange={set("category")} className="field"><option>Ring</option><option>Earrings</option><option>Bracelet</option><option>Other</option></select>
-          </div>
-        </div>
-        <div>
-          <label htmlFor="dDesc" className="label">Short description</label>
-          <textarea id="dDesc" name="description" rows={2} maxLength={400} value={v.description} onChange={set("description")} className="field" />
-        </div>
-        <div>
-          <label htmlFor="dImage" className="label">Photo *</label>
-          <input id="dImage" name="image" type="file" required accept="image/jpeg,image/png,image/webp" onChange={img.onFile} className="field" />
-        </div>
-        <button type="submit" disabled={busy} className="btn-green">{busy ? "Saving…" : "Add design"}</button>
-      </form>
-      <PreviewBox title="Design card">
-        <div className="max-w-xs p-4"><DesignCard design={{ ...v, image: img.url }} /></div>
-      </PreviewBox>
-    </div>
-  );
-}
-
 const fmt = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 function Thumbs({ images }) {
@@ -153,7 +113,7 @@ function FileField({ id, name, label, max }) {
   );
 }
 
-export default function Dashboard({ requests, journeys, promo, designs }) {
+export default function Dashboard({ requests, journeys, promo, items, categories, site }) {
   const router = useRouter();
   const [tab, setTab] = useState("requests");
   const [msg, setMsg] = useState({ error: "", ok: "" });
@@ -179,7 +139,7 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
     act(() => call(`/api/admin/requests/${id}`, { method: "DELETE" }));
   const togglePublish = (j) =>
     act(() => call(`/api/admin/journeys/${j.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ published: !j.published }) }));
-  const delJourney = (id) => confirm("Delete this journey and its images?") &&
+  const delJourney = (id) => confirm("Delete this transformation and its images?") &&
     act(() => call(`/api/admin/journeys/${id}`, { method: "DELETE" }));
 
   async function logout() {
@@ -196,7 +156,7 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
       await call("/api/admin/journeys", { method: "POST", body: new FormData(form) });
       form.reset();
       setPrefill("");
-      setMsg({ error: "", ok: "Journey saved." });
+      setMsg({ error: "", ok: "Transformation saved." });
       router.refresh();
     } catch (err) {
       setMsg({ error: err.message, ok: "" });
@@ -223,9 +183,6 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
     }
   }
 
-  const delDesign = (id) => confirm("Remove this design from the website?") &&
-    act(() => call(`/api/admin/designs/${id}`, { method: "DELETE" }));
-
   const tabBtn = (id, label) => (
     <button
       onClick={() => { setTab(id); setMsg({ error: "", ok: "" }); }}
@@ -246,12 +203,15 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
         </div>
       </div>
       <p className="mt-2 text-sm text-forest-800">Edits show a live preview below each form. After saving, use &quot;View live site&quot; to see the real home page.</p>
+      <p className="mt-1 text-sm text-forest-800">Every photo you upload is saved at the same size, 1600 × 1200 (landscape). Taller or wider photos are trimmed to fit, keeping the jewellery in frame. Landscape photos with the piece in the centre work best.</p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         {tabBtn("requests", `Requests (${requests.length})`)}
-        {tabBtn("new", "New journey")}
-        {tabBtn("journeys", `Journeys (${journeys.length})`)}
-        {tabBtn("designs", `New designs (${designs.length})`)}
+        {tabBtn("new", "New transformation")}
+        {tabBtn("journeys", `Transformations (${journeys.length})`)}
+        {tabBtn("items", `Pieces (${items.length})`)}
+        {tabBtn("collections", "Collections")}
+        {tabBtn("site", "Home & About")}
         {tabBtn("promo", "Promotion")}
       </div>
 
@@ -278,7 +238,7 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
               <p className="mt-3 whitespace-pre-wrap text-sm">{r.details}</p>
               <Thumbs images={r.images} />
               <div className="mt-4 flex gap-5 text-xs uppercase tracking-[0.15em]">
-                <button onClick={() => { setPrefill(r.id); setTab("new"); }} className="underline">Create journey</button>
+                <button onClick={() => { setPrefill(r.id); setTab("new"); }} className="underline">Create transformation</button>
                 <button onClick={() => delRequest(r.id)} className="text-red-700 underline">Delete</button>
               </div>
             </article>
@@ -324,7 +284,7 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="published" /> Publish on the website now
           </label>
-          <button type="submit" disabled={busy} className="btn-green">{busy ? "Saving…" : "Save journey"}</button>
+          <button type="submit" disabled={busy} className="btn-green">{busy ? "Saving…" : "Save transformation"}</button>
         </form>
       )}
 
@@ -332,30 +292,13 @@ export default function Dashboard({ requests, journeys, promo, designs }) {
         <PromoEditor key={JSON.stringify(promo)} promo={promo} busy={busy} onSubmit={(e) => submitForm(e, "/api/admin/promo", "Promotion saved.", false)} />
       )}
 
-      {tab === "designs" && (
-        <div className="mt-6 space-y-8">
-          <DesignEditor busy={busy} onSubmit={(e) => submitForm(e, "/api/admin/designs", "Design added to the home page.", true)} />
-
-          <div className="space-y-3">
-            {designs.length === 0 && <p className="text-forest-800">No designs added yet.</p>}
-            {designs.map((d) => (
-              <article key={d.id} className="flex items-center gap-4 border border-forest-700/30 bg-ivory-50 p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={d.image} alt={d.title} className="h-16 w-16 object-cover" />
-                <div className="flex-1">
-                  <p className="font-serif text-xl">{d.title}</p>
-                  <p className="text-sm text-forest-800">{d.category} · {fmt(d.createdAt)}</p>
-                </div>
-                <button onClick={() => delDesign(d.id)} className="text-xs uppercase tracking-[0.15em] text-red-700 underline">Remove</button>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
+      {tab === "items" && <ItemsTab items={items} categories={categories} />}
+      {tab === "collections" && <CollectionsTab categories={categories} items={items} />}
+      {tab === "site" && <SiteTab site={site} />}
 
       {tab === "journeys" && (
         <div className="mt-6 space-y-4">
-          {journeys.length === 0 && <p className="text-forest-800">No journeys yet.</p>}
+          {journeys.length === 0 && <p className="text-forest-800">No transformations yet.</p>}
           {journeys.map((j) => (
             <article key={j.id} className="flex flex-wrap items-center justify-between gap-4 border border-forest-700/30 bg-ivory-50 p-5">
               <div>

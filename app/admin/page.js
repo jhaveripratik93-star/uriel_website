@@ -9,5 +9,5 @@ export const metadata = { title: "Owner Login | Uriel Diamonds", robots: { index
 export default async function AdminPage() {
   if (!isAdmin()) return <LoginForm />;
   const db = await readDb();
-  return <Dashboard requests={db.requests} journeys={db.journeys} promo={db.promo} designs={db.designs} />;
+  return <Dashboard requests={db.requests} journeys={db.journeys} promo={db.promo} items={db.items} categories={db.categories} site={db.site} />;
 }

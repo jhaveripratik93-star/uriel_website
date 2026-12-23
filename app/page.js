@@ -1,103 +1,112 @@
 import Link from "next/link";
 import { readDb } from "@/lib/db";
-import JourneyCard from "@/components/JourneyCard";
+import Breadcrumb from "@/components/Breadcrumb";
+import HomeHero from "@/components/HomeHero";
 import PromoBanner from "@/components/PromoBanner";
-import DesignCard from "@/components/DesignCard";
+import JourneyCard from "@/components/JourneyCard";
+import Carousel from "@/components/Carousel";
+import Reveal from "@/components/Reveal";
+import SectionHeading from "@/components/SectionHeading";
+import CategoryTiles, { categoryCards } from "@/components/CategoryTiles";
 
 export const dynamic = "force-dynamic";
 
-const SAMPLE = {
-  category: "Sample",
-  title: "Leaf Solitaire Ring",
-  requestText: "A solitaire ring with a leaf-inspired band, around 1 carat.",
-  requestImages: [],
-  customNote: "Three tailored concepts shared with the client to choose from.",
-  customImages: [],
-  finalNote: "The approved design, crafted and delivered.",
-  finalImages: [],
-};
+// Short reasons to trust the shop (engagengrow's "trust strip")
+const trust = [
+  { label: "Designed by Vinay", d: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" },
+  { label: "Made to order", d: "M6 3h12l3 6-9 12L3 9Z M3 9h18" },
+  { label: "Hand-crafted", d: "M20 6 9 17l-5-5" },
+  { label: "Free consultation", d: "M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z" },
+];
 
-const categories = [
-  { name: "Rings", icon: "💍", text: "Solitaires, bands and statement pieces." },
-  { name: "Earrings", icon: "✨", text: "Studs, drops and everyday sparkle." },
-  { name: "Bracelets", icon: "◇", text: "Tennis, charm and bespoke cuffs." },
+// How a bespoke piece is made (engagengrow's dark "loop" section)
+const loop = [
+  ["Share your idea", "A photo, a sketch or a few words"],
+  ["Vinay designs", "Customised options made for you"],
+  ["You choose", "Refine it together until it is right"],
+  ["Hand-crafted", "Made in gold with chosen diamonds"],
+  ["Yours forever", "Delivered, ready to be treasured"],
 ];
 
 export default async function Home() {
   const db = await readDb();
-  const featured = db.journeys.filter((j) => j.published)[0];
-  const promo = db.promo;
-  const designs = db.designs.slice(0, 8);
+  const newest = db.items.filter((i) => i.isNew);
+  // If nothing is marked "new" yet, show the most recently added pieces instead.
+  const items = (newest.length ? newest : db.items).slice(0, 10);
+  const transformations = db.journeys.filter((j) => j.published).slice(0, 6);
 
   return (
     <>
-      <section className="bg-gradient-to-br from-forest-900 to-forest-700 px-6 py-24 text-center text-ivory-200 sm:py-32">
-        <p className="text-xs uppercase tracking-[0.5em] text-gold-500">Custom Diamond Jewellery</p>
-        <h1 className="mx-auto mt-5 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
-          Your imagination,<br />set in diamonds.
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl opacity-85">
-          Tell us what you dream of. We design it, refine it with you, and craft it by hand.
-        </p>
-        <Link href="/request" className="btn-gold mt-9">Request your piece</Link>
-      </section>
+      <Breadcrumb items={[{ label: "Home" }]} dark />
+      <HomeHero home={db.site.home} items={items} categories={db.categories} />
 
-      {promo?.enabled && <PromoBanner promo={promo} />}
-
-      <section className="mx-auto max-w-6xl px-6 py-20 text-center">
-        <p className="eyebrow">Crafted for you</p>
-        <h2 className="mt-3 font-serif text-4xl">Rings · Earrings · Bracelets</h2>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
-          {categories.map((c) => (
-            <Link key={c.name} href="/request" className="border border-gold-500 bg-forest-100 px-6 py-12 transition hover:bg-forest-100/60">
-              <span className="text-4xl" aria-hidden="true">{c.icon}</span>
-              <span className="mt-4 block font-serif text-2xl">{c.name}</span>
-              <span className="mt-2 block text-sm text-forest-700">{c.text}</span>
-            </Link>
+      <section aria-label="Why Uriel" className="border-b border-line bg-ivory-50">
+        <ul className="wrap grid list-none grid-cols-2 lg:grid-cols-4">
+          {trust.map((t, i) => (
+            <li
+              key={t.label}
+              className={`flex items-center gap-3 px-3 py-5 text-[13px] text-ink-soft sm:justify-center sm:py-[26px] sm:text-sm ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
+            >
+              <svg viewBox="0 0 24 24" className="ico h-[22px] w-[22px] shrink-0 stroke-peacock-600" aria-hidden="true"><path d={t.d} /></svg>
+              {t.label}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section aria-labelledby="new-designs" className="bg-forest-100 px-6 py-20">
-        <div className="mx-auto max-w-6xl text-center">
-          <p className="eyebrow">Just arrived</p>
-          <h2 id="new-designs" className="mt-3 font-serif text-4xl">New Designs</h2>
-          {designs.length === 0 ? (
-            <p className="mt-8 text-forest-800">Fresh designs are on their way. Check back soon.</p>
-          ) : (
-            <ul className="mt-10 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-4">
-              {designs.map((d) => (
-                <li key={d.id}><DesignCard design={d} /></li>
-              ))}
-            </ul>
-          )}
-          <Link href="/request" className="btn-green mt-10">Request something similar</Link>
-        </div>
+      {/* The main highlight: how a client's idea becomes a finished piece */}
+      {transformations.length > 0 && (
+        <section aria-labelledby="transformations-title" className="block-pad">
+          <Reveal className="wrap">
+            <SectionHeading
+              id="transformations-title"
+              eyebrow="Design transformations"
+              title={<>From a client&apos;s idea to <em>a finished jewel</em>.</>}
+              intro="See what was asked, how Vinay reimagined it, and the jewel he created."
+              className="mb-16"
+            />
+            <Carousel label="Design transformations" perView={{ base: 1 }} autoplay={transformations.length > 1 ? 11000 : 0}>
+              {transformations.map((j) => <JourneyCard key={j.id} journey={j} />)}
+            </Carousel>
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+              <Link href="/transformations" className="btn-ink">View all transformations</Link>
+              <Link href="/request" className="btn-line text-ink">Begin your own</Link>
+            </div>
+          </Reveal>
+        </section>
+      )}
+
+      <section aria-labelledby="loop-title" className="dark on-dark block-pad">
+        <Reveal className="wrap text-center">
+          <span className="eyebrow">The bespoke process</span>
+          <h2 id="loop-title" className="h2">How your jewel <em>comes to life</em></h2>
+          <ol className="mt-16 grid list-none gap-9 lg:grid-cols-5 lg:gap-0">
+            {loop.map(([t, d], i) => (
+              <li key={t} className="relative px-5">
+                {i > 0 && <span className="absolute left-0 top-7 hidden h-px w-full -translate-x-1/2 bg-peacock-400/30 lg:block" aria-hidden="true" />}
+                <span className="relative z-[1] mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-peacock-400 bg-ink-900 font-serif text-[22px] text-peacock-400">{i + 1}</span>
+                <strong className="mt-5 block font-serif text-[19px] font-medium text-ivory-50">{t}</strong>
+                <span className="mt-1.5 block text-sm text-ivory-200/70">{d}</span>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </section>
 
-      <section className="bg-forest-900 px-6 py-20">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center text-ivory-200">
-            <p className="text-xs uppercase tracking-[0.35em] text-gold-500">The custom journey</p>
-            <h2 className="mt-3 font-serif text-4xl">From request to final design</h2>
-          </div>
-          <JourneyCard journey={featured || SAMPLE} />
-          <div className="mt-8 text-center">
-            <Link href="/journeys" className="btn-gold">See all journeys</Link>
-          </div>
-        </div>
+      <section aria-labelledby="collections-title" className="block-pad">
+        <Reveal className="wrap">
+          <SectionHeading
+            id="collections-title"
+            eyebrow="The collections"
+            title={<>Crafted for <em>every moment</em></>}
+            intro="Rings, earrings, chains and bracelets, each one ready to be made your own."
+            className="mb-16"
+          />
+          <CategoryTiles cards={categoryCards(db)} />
+        </Reveal>
       </section>
 
-      <section id="about" className="mx-auto max-w-3xl px-6 py-20 text-center">
-        <p className="eyebrow">About Uriel</p>
-        <h2 className="mt-3 font-serif text-4xl">Designed by Vinay, made for you</h2>
-        {/* TODO: replace with the client's own story */}
-        <p className="mt-6 leading-relaxed text-forest-800">
-          Uriel Diamonds is the custom jewellery studio of Vinay Jewellers. Every ring, pair of earrings
-          and bracelet starts with your idea and is shaped through Vinay&apos;s own designs, so the finished
-          piece is truly yours.
-        </p>
-      </section>
+      {db.promo?.enabled && <PromoBanner promo={db.promo} />}
     </>
   );
 }

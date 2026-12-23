@@ -1,32 +1,49 @@
 import Link from "next/link";
+import Logo from "./Logo";
 
-export default function Footer() {
+const explore = [
+  { href: "/", label: "Home" },
+  { href: "/transformations", label: "Transformations" },
+  { href: "/collections", label: "Collections" },
+  { href: "/arrivals", label: "New & Festive" },
+  { href: "/request", label: "Request a design" },
+];
+
+const h4 = "mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-peacock-400";
+const a = "no-underline transition hover:text-peacock-400";
+
+// Footer in engagengrow's layout: brand and short text, then link columns, then a thin copyright bar.
+export default function Footer({ shop, categories = [] }) {
   return (
-    <footer className="bg-forest-900 text-ivory-200">
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-3">
-        <div>
-          <p className="font-serif text-2xl tracking-[0.3em]">URIEL</p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.35em] text-gold-500">Diamonds · by Vinay Jewellers</p>
-          <p className="mt-4 text-sm opacity-80">Custom diamond jewellery, designed with you and crafted by hand.</p>
+    <footer className="bg-ink-950 text-ivory-200/80">
+      <div className="wrap grid gap-12 pb-14 pt-[72px] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Logo />
+          <p className="mt-4 max-w-[320px] text-sm">
+            Bespoke diamond jewellery. Share your idea, and Vinay designs it, refines it with you, and crafts it by hand.
+          </p>
+          {shop.instagram && (
+            <a href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noreferrer" className={`mt-5 inline-block text-sm ${a}`}>
+              Instagram @{shop.instagram}
+            </a>
+          )}
         </div>
-        <div className="text-sm">
-          <p className="mb-3 text-xs uppercase tracking-[0.3em] text-gold-500">Explore</p>
-          <ul className="space-y-2">
-            <li><Link href="/journeys" className="hover:text-gold-400">Custom Journeys</Link></li>
-            <li><Link href="/request" className="hover:text-gold-400">Request a Design</Link></li>
+        <div>
+          <h4 className={h4}>Explore</h4>
+          <ul className="grid gap-2.5 text-sm">
+            {explore.map((l) => <li key={l.href}><Link href={l.href} className={a}>{l.label}</Link></li>)}
           </ul>
         </div>
-        <div className="text-sm">
-          <p className="mb-3 text-xs uppercase tracking-[0.3em] text-gold-500">Contact</p>
-          {/* TODO: replace with the client's real details */}
-          <p className="opacity-80">Phone / WhatsApp: +91 00000 00000</p>
-          <p className="opacity-80">Email: hello@example.com</p>
-          <p className="opacity-80">Instagram: @urieldiamonds</p>
+        <div>
+          <h4 className={h4}>Collections</h4>
+          <ul className="grid gap-2.5 text-sm">
+            {categories.map((c) => <li key={c.slug}><Link href={`/collections/${c.slug}`} className={a}>{c.name}</Link></li>)}
+          </ul>
         </div>
       </div>
-      <div className="border-t border-gold-500/20 px-6 py-4 text-center text-[11px] tracking-widest text-gold-500/80">
-        © {new Date().getFullYear()} URIEL DIAMONDS BY VINAY JEWELLERS ·{" "}
-        <Link href="/admin" className="hover:text-gold-400">OWNER LOGIN</Link>
+      <div className="border-t border-peacock-400/15 px-6 py-5 text-center text-[11px] uppercase tracking-[0.2em] text-peacock-300/70">
+        © {new Date().getFullYear()} Uriel Diamonds by Vinay Jewellers ·{" "}
+        <Link href="/admin" className={a}>Owner login</Link>
       </div>
     </footer>
   );

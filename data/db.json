@@ -1,6 +1,356 @@
 {
   "requests": [],
-  "journeys": [],
-  "promo": null,
-  "designs": []
+  "journeys": [
+    {
+      "id": "86ce6b48-0d7a-41ea-8f6b-ed7369313ed2",
+      "createdAt": "2026-12-20T11:13:36.707Z",
+      "requestId": "",
+      "published": true,
+      "title": "The Heirloom Halo Ring",
+      "category": "Ring",
+      "requestText": "I would love a ring inspired by my grandmother's vintage band, but with a modern diamond halo.",
+      "requestImages": [
+        "/demo/ring-vintage.jpg"
+      ],
+      "customNote": "Vinay kept the slim vintage band and raised a halo setting so the centre diamond catches more light.",
+      "customImages": [
+        "/demo/hero-ring.jpg"
+      ],
+      "finalNote": "An 18k rose gold halo ring with a brilliant round diamond. Old charm, new sparkle.",
+      "finalImages": [
+        "/demo/ring-marble.jpg",
+        "/demo/ring-hand.jpg"
+      ]
+    },
+    {
+      "id": "b27e1353-14d0-4a9b-b691-00389f71b901",
+      "createdAt": "2026-12-15T11:13:36.707Z",
+      "requestId": "",
+      "published": true,
+      "title": "Leaf Drop Earrings",
+      "category": "Earrings",
+      "requestText": "Something delicate with a leaf shape and diamonds, like these halo studs but more dramatic.",
+      "requestImages": [
+        "/demo/earrings-rose.jpg"
+      ],
+      "customNote": "The halo was stretched into an elongated leaf, with a lighter studs-only option as an alternative.",
+      "customImages": [
+        "/demo/earrings-studs.jpg"
+      ],
+      "finalNote": "Gold leaf drop earrings, pavé-set with small diamonds, made for a wedding day.",
+      "finalImages": [
+        "/demo/earrings-gold-drop.jpg"
+      ]
+    },
+    {
+      "id": "5f36a262-ce53-440e-871d-3c24080c2deb",
+      "createdAt": "2026-12-09T11:13:36.707Z",
+      "requestId": "",
+      "published": true,
+      "title": "Anniversary Pendant Set",
+      "category": "Chain",
+      "requestText": "A simple solitaire pendant like this one, with matching earrings for our anniversary.",
+      "requestImages": [
+        "/demo/necklace-dark.jpg"
+      ],
+      "customNote": "Vinay designed a halo pendant and tested matching studs in the same setting.",
+      "customImages": [
+        "/demo/earrings-bokeh.jpg"
+      ],
+      "finalNote": "A halo pendant with matching studs, finished as a perfect anniversary set.",
+      "finalImages": [
+        "/demo/pendant-set.jpg"
+      ]
+    }
+  ],
+  "promo": {
+    "enabled": true,
+    "eyebrow": "Festive season",
+    "headline": "Book a free design consultation",
+    "text": "Share your idea with Vinay and receive customised design options for your ring, earrings, chain or bracelet.",
+    "ctaLabel": "Request a design",
+    "ctaLink": "/request",
+    "image": "/demo/earrings-bokeh.jpg"
+  },
+  "categories": [
+    {
+      "slug": "rings",
+      "name": "Rings",
+      "description": "Solitaires, halos and bands, designed around your story and crafted in gold or platinum.",
+      "image": "/demo/ring-marble.jpg"
+    },
+    {
+      "slug": "earrings",
+      "name": "Earrings",
+      "description": "From everyday studs to statement drops, set with hand-selected diamonds.",
+      "image": "/demo/earrings-gold-drop.jpg"
+    },
+    {
+      "slug": "chains",
+      "name": "Chains",
+      "description": "Delicate chains and pendants made to be worn daily and treasured for years.",
+      "image": "/demo/chain-diamond-trio.jpg"
+    },
+    {
+      "slug": "bracelets",
+      "name": "Bracelets",
+      "description": "Cuffs, bangles and bracelets with a sculpted, comfortable fit.",
+      "image": "/demo/bracelet-gold.jpg"
+    }
+  ],
+  "items": [
+    {
+      "id": "3fc2c9c6-24fe-492c-b1d5-418353bf5294",
+      "createdAt": "2026-12-22T11:13:36.707Z",
+      "title": "Halo Ring",
+      "category": "rings",
+      "description": "A round diamond in a delicate halo, set in rose gold.",
+      "images": [
+        "/demo/ring-marble.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": true
+    },
+    {
+      "id": "92a62b71-9c57-4fb3-aa90-eeb432c7f4c8",
+      "createdAt": "2026-12-11T11:13:36.707Z",
+      "title": "Noir Solitaire",
+      "category": "rings",
+      "description": "A claw-set solitaire with pavé shoulders, photographed against dark silk.",
+      "images": [
+        "/demo/hero-ring.jpg"
+      ],
+      "isNew": false,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "72af3619-c7e8-4d83-bbe0-2dbfed49f7ca",
+      "createdAt": "2026-12-03T11:13:36.707Z",
+      "title": "Heirloom Band",
+      "category": "rings",
+      "description": "A slim vintage-style band inspired by family heirlooms.",
+      "images": [
+        "/demo/ring-vintage.jpg"
+      ],
+      "isNew": false,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "5839ddd4-c304-49f7-b4ae-de68f3dc15ed",
+      "createdAt": "2026-12-14T11:13:36.707Z",
+      "title": "Pair of Gold Bands",
+      "category": "rings",
+      "description": "Matching gold bands with a satin finish and a diamond accent, made for weddings.",
+      "images": [
+        "/demo/rings-gold-bands.jpg"
+      ],
+      "isNew": false,
+      "festive": true,
+      "spin": false
+    },
+    {
+      "id": "0bf99c6e-3a29-4d1e-a3b2-daca82266343",
+      "createdAt": "2026-12-21T11:13:36.707Z",
+      "title": "Leaf Drop Earrings",
+      "category": "earrings",
+      "description": "Gold leaf drops finished with a cascade of small diamonds.",
+      "images": [
+        "/demo/earrings-gold-drop.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "9bf9ee6c-460b-4b9e-8ca6-4c03f699c1cd",
+      "createdAt": "2026-12-08T11:13:36.707Z",
+      "title": "Stellar Studs",
+      "category": "earrings",
+      "description": "Brilliant halo studs for every day and every occasion.",
+      "images": [
+        "/demo/earrings-studs.jpg"
+      ],
+      "isNew": false,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "a54e25d8-5642-4525-8dc9-e24a53018e3e",
+      "createdAt": "2026-12-20T11:13:36.707Z",
+      "title": "Rosé Halo Studs",
+      "category": "earrings",
+      "description": "Soft rose gold with a sparkling pavé halo. Tap the photo to see both views.",
+      "images": [
+        "/demo/earrings-rose.jpg",
+        "/demo/earrings-bokeh.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "ac07caf9-9c24-4946-b268-acecbeecd7c5",
+      "createdAt": "2026-12-15T11:13:36.707Z",
+      "title": "Antique Jhumka",
+      "category": "earrings",
+      "description": "Traditional jhumka with intricate gold beadwork, made for festive occasions.",
+      "images": [
+        "/demo/jhumka.jpg"
+      ],
+      "isNew": false,
+      "festive": true,
+      "spin": false
+    },
+    {
+      "id": "e383499f-7171-47df-ac4e-c32d18fec371",
+      "createdAt": "2026-12-19T11:13:36.707Z",
+      "title": "Radiant Pendant Set",
+      "category": "chains",
+      "description": "A sunburst-halo pendant with matching studs, shown with a second pendant style.",
+      "images": [
+        "/demo/pendant-set.jpg",
+        "/demo/necklace-dark.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "ccdc6f84-426a-4224-ae5f-9a708cc2ce39",
+      "createdAt": "2026-12-05T11:13:36.707Z",
+      "title": "Trio of Diamond Pendants",
+      "category": "chains",
+      "description": "Three solitaire pendants on fine chains, in three sizes.",
+      "images": [
+        "/demo/chain-diamond-trio.jpg"
+      ],
+      "isNew": false,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "98bfa559-6ef5-4705-9389-398dabb5bf26",
+      "createdAt": "2026-12-16T11:13:36.707Z",
+      "title": "Diamond Collar Necklace",
+      "category": "chains",
+      "description": "A diamond-set collar that sits just below the collarbone, made for celebrations.",
+      "images": [
+        "/demo/necklace-worn.jpg"
+      ],
+      "isNew": false,
+      "festive": true,
+      "spin": false
+    },
+    {
+      "id": "cc475ff4-9d56-4324-a6b2-c06ad680cf6f",
+      "createdAt": "2026-11-28T11:13:36.707Z",
+      "title": "Pearl & Chain Layers",
+      "category": "chains",
+      "description": "A layered chain with a pearl drop, light enough for every day.",
+      "images": [
+        "/demo/necklace-pearl.jpg"
+      ],
+      "isNew": false,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "a7c86de0-da6c-40d5-9013-f3eab91ac0d1",
+      "createdAt": "2026-12-18T11:13:36.707Z",
+      "title": "Gold Charm Pendant",
+      "category": "chains",
+      "description": "A fine gold chain with a small, delicate charm.",
+      "images": [
+        "/demo/pendant-gold.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "06459b14-b1f4-4e0a-92c2-af3d6db065f6",
+      "createdAt": "2026-12-17T11:13:36.707Z",
+      "title": "Serpent Cuff Bracelet",
+      "category": "bracelets",
+      "description": "A slim open cuff with a sculpted, diamond-set finish.",
+      "images": [
+        "/demo/bracelet-gold.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    },
+    {
+      "id": "65e73f68-3f61-4235-a688-b94b4827247f",
+      "createdAt": "2026-12-13T11:13:36.707Z",
+      "title": "Antique Gold Bangles",
+      "category": "bracelets",
+      "description": "A stack of engraved gold bangles, a classic for weddings and festivals.",
+      "images": [
+        "/demo/bangles-gold.jpg"
+      ],
+      "isNew": false,
+      "festive": true,
+      "spin": false
+    },
+    {
+      "id": "2c4c3591-1509-4503-a9f8-33c90487e13f",
+      "createdAt": "2026-12-12T11:13:36.707Z",
+      "title": "Ruby Filigree Bangle",
+      "category": "bracelets",
+      "description": "A hand-carved gold bangle with ruby accents, made for festive wear.",
+      "images": [
+        "/demo/bangle-ruby.jpg"
+      ],
+      "isNew": false,
+      "festive": true,
+      "spin": false
+    },
+    {
+      "id": "15bf30a0-a35b-462d-80fa-158070371d43",
+      "createdAt": "2026-12-21T11:13:36.707Z",
+      "title": "Turquoise Diamond Cuff",
+      "category": "bracelets",
+      "description": "A rose-gold diamond cuff with a turquoise accent.",
+      "images": [
+        "/demo/bracelet-turquoise.jpg"
+      ],
+      "isNew": true,
+      "festive": false,
+      "spin": false
+    }
+  ],
+  "site": {
+    "home": {
+      "eyebrow": "Custom Diamond Jewellery",
+      "headline": "Your imagination, set in diamonds.",
+      "text": "Tell us what you dream of. We design it, refine it with you, and craft it by hand.",
+      "updates": [
+        "The festive collection is now in store. See it under New & Festive.",
+        "Book a free design consultation and receive customised options for your piece.",
+        "Every custom piece is designed by Vinay and shared with you for approval before it is made.",
+        "Visit the shop for a live viewing of any design you see on this site."
+      ],
+      "ctaLabel": "Request your piece",
+      "ctaLink": "/request"
+    },
+    "about": {
+      "title": "Designed by Vinay, made for you",
+      "text": "Uriel Diamonds is the custom jewellery studio of Vinay Jewellers. Every ring, pair of earrings, chain and bracelet starts with your idea and is shaped through Vinay's own designs, so the finished piece is truly yours.\n\nShare a picture or a few words, and Vinay will customise it, show you the options, and craft the final design by hand.",
+      "image": "/demo/necklace-dark.jpg"
+    },
+    "shop": {
+      "name": "Uriel Diamonds by Vinay Jewellers",
+      "address": "Goregaon (W), Mumbai",
+      "phone": "+91 80975 92913",
+      "whatsapp": "+910000000000",
+      "email": "hello@example.com",
+      "instagram": "urieldiamonds",
+      "hours": "Monday to Saturday: 10:30 AM to 8:00 PM\nSunday: by appointment",
+      "mapUrl": ""
+    }
+  }
 }

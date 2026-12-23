@@ -1,41 +1,38 @@
-function Gallery({ images, label }) {
-  if (!images?.length) {
-    return (
-      <div className="flex aspect-square items-center justify-center bg-forest-700/60 text-3xl text-gold-500" aria-hidden="true">◆</div>
-    );
-  }
+import ImageSwitcher from "./ImageSwitcher";
+
+// One step, styled like engagengrow's numbered ".steps": a top line, a large serif number, a title, then the photo and text.
+function Step({ num, title, images, text, final }) {
   return (
-    <div className={`grid gap-1 ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-      {images.slice(0, 4).map((src, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt={`${label} ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
-      ))}
-    </div>
+    <li className={`border-t pt-7 ${final ? "border-peacock-500" : "border-line"}`}>
+      <div className="flex items-baseline gap-4">
+        <span className={`font-serif text-[48px] font-normal leading-none ${final ? "text-peacock-500" : "text-peacock-500/45"}`} aria-hidden="true">{num}</span>
+        <h4 className="font-serif text-[21px] font-medium text-ink">{title}</h4>
+      </div>
+      <div className="mt-5">
+        {images?.length ? (
+          <ImageSwitcher images={images} label={title} highlight={final} />
+        ) : (
+          <div className="shot flex aspect-[4/3] items-center justify-center text-sm text-ink-muted">Coming soon</div>
+        )}
+      </div>
+      {text && <p className={`mt-5 text-[14.5px] leading-relaxed ${final ? "text-ink-soft" : "text-ink-muted"}`}>{text}</p>}
+    </li>
   );
 }
 
-function Step({ n, title, images, text, highlight }) {
-  return (
-    <div className={`flex flex-col border p-5 ${highlight ? "border-gold-500 bg-forest-800" : "border-gold-500/50 bg-forest-900/40"}`}>
-      <p className="text-[11px] uppercase tracking-[0.25em] text-gold-500">{n} · {title}</p>
-      <div className="my-4"><Gallery images={images} label={title} /></div>
-      {text ? <p className="text-sm leading-relaxed text-ivory-200/85">{text}</p> : null}
-    </div>
-  );
-}
-
+// The transformation: what the client asked for, how Vinay customised it, and the finished piece.
 export default function JourneyCard({ journey }) {
   return (
-    <article className="bg-forest-800 p-6 text-ivory-200 sm:p-8">
-      <header className="mb-6 text-center">
-        <p className="text-[11px] uppercase tracking-[0.35em] text-gold-500">{journey.category}</p>
-        <h3 className="mt-1 font-serif text-3xl">{journey.title}</h3>
+    <article>
+      <header className="text-center">
+        <span className="eyebrow">{journey.category}</span>
+        <h3 className="mt-3 text-[30px] sm:text-[34px]">{journey.title}</h3>
       </header>
-      <div className="grid gap-4 md:grid-cols-3">
-        <Step n="1" title="Client Request" images={journey.requestImages} text={journey.requestText} />
-        <Step n="2" title="Customised by Vinay" images={journey.customImages} text={journey.customNote} />
-        <Step n="3" title="Final Piece" images={journey.finalImages} text={journey.finalNote} highlight />
-      </div>
+      <ol className="mt-12 grid list-none gap-10 md:grid-cols-3">
+        <Step num="01" title="The request" images={journey.requestImages} text={journey.requestText} />
+        <Step num="02" title="Vinay's customisation" images={journey.customImages} text={journey.customNote} />
+        <Step num="03" title="The final piece" images={journey.finalImages} text={journey.finalNote} final />
+      </ol>
     </article>
   );
 }
