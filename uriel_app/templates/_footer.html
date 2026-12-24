@@ -1,0 +1,31 @@
+{%- from "_macros.html" import logo -%}
+{%- set h4 = "mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-peacock-400" -%}
+{%- set a = "no-underline transition hover:text-peacock-400" -%}
+<footer class="bg-ink-950 text-ivory-200/80">
+  <div class="wrap grid gap-12 pb-14 pt-[72px] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <div class="sm:col-span-2 lg:col-span-1">
+      {{ logo() }}
+      <p class="mt-4 max-w-[320px] text-sm">Bespoke diamond jewellery. Share your idea, and Vinay designs it, refines it with you, and crafts it by hand.</p>
+      {% if db.site.shop.instagram %}
+      <a href="https://instagram.com/{{ db.site.shop.instagram }}" target="_blank" rel="noreferrer" class="mt-5 inline-block text-sm {{ a }}">Instagram @{{ db.site.shop.instagram }}</a>
+      {% endif %}
+    </div>
+    <div>
+      <h4 class="{{ h4 }}">Explore</h4>
+      <ul class="grid gap-2.5 text-sm">
+        {% for href, label in [("/", "Home"), ("/transformations", "Transformations"), ("/collections", "Collections"), ("/arrivals", "New & Festive"), ("/request", "Request a design")] %}
+        <li><a href="{{ href }}" class="{{ a }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h4 class="{{ h4 }}">Collections</h4>
+      <ul class="grid gap-2.5 text-sm">
+        {% for c in db.categories %}<li><a href="/collections/{{ c.slug }}" class="{{ a }}">{{ c.name }}</a></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-peacock-400/15 px-6 py-5 text-center text-[11px] uppercase tracking-[0.2em] text-peacock-300/70">
+    © {{ year }} Uriel Diamonds by Vinay Jewellers · <a href="/admin" class="{{ a }}">Owner login</a>
+  </div>
+</footer>

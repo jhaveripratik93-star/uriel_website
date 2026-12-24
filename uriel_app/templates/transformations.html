@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, journey_card %}
+{% block title %}Design Transformations | Uriel Diamonds{% endblock %}
+{% block description %}See how a client's idea becomes a finished diamond jewel: the request, Vinay's customisation, and the final piece.{% endblock %}
+{% block content %}
+{% set t %}From a client&#39;s idea to <em>a finished jewel</em>.{% endset %}
+{{ page_hero([("Home", "/"), ("Transformations", none)], "Design transformations", t, "Every piece starts with a request. Vinay reimagines it with his own designs, and the approved jewel is crafted by hand.") }}
+
+{% if not journeys %}
+<p class="block-pad text-center text-ink-muted">New transformations are coming soon.</p>
+{% else %}
+{# Each transformation gets its own section, alternating ivory tones. #}
+{% for j in journeys %}
+<section aria-label="{{ j.title }}" class="block-pad {{ 'alt' if loop.index0 % 2 == 1 }}">
+  <div data-reveal class="wrap">
+    <p class="mb-3 text-center font-serif text-[18px] italic text-peacock-600">No. {{ loop.index | pad2 }}</p>
+    {{ journey_card(j) }}
+  </div>
+</section>
+{% endfor %}
+{% endif %}
+
+<section class="bg-ivory-200 py-24 text-center sm:py-[130px]">
+  <div class="wrap">
+    <span class="eyebrow">Your turn</span>
+    <h2 class="h2 mx-auto max-w-[760px]">Tell us what you imagine. <em>Vinay will design it.</em></h2>
+    <a href="/request" class="btn-ink mt-10">Request your own transformation</a>
+  </div>
+</section>
+{% endblock %}

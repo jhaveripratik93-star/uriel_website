@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, section_heading, carousel, item_card %}
+{% block title %}New &amp; Festive Arrivals | Uriel Diamonds{% endblock %}
+{% block content %}
+{%- set names = {} -%}
+{%- for c in db.categories %}{% set _ = names.update({c.slug: c.name}) %}{% endfor -%}
+
+{% macro arrivals_section(id, eyebrow, title, intro, list, empty_text, label, names, alt=false) %}
+<section id="{{ id }}" aria-labelledby="{{ id }}-title" class="block-pad scroll-mt-[76px] {{ 'alt' if alt }}">
+  <div data-reveal class="wrap">
+    {{ section_heading(eyebrow, title, intro, id=id ~ "-title", class="mb-14") }}
+    {% if not list %}
+    <p class="text-center text-ink-muted">{{ empty_text }}</p>
+    {% else %}
+    {% call(it) carousel(list, label, "basis-full sm:basis-[calc((100%-2rem)/2)] lg:basis-[calc((100%-4rem)/3)]", 6000 if list|length > 3 else 0) %}{{ item_card(it, names.get(it.category, '')) }}{% endcall %}
+    {% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{% set t %}New &amp; <em>festive</em> designs{% endset %}
+{% call page_hero([("Home", "/"), ("New & Festive", none)], "Arrivals", t, "The latest pieces from Vinay's design table, and jewels made for celebrations.") %}
+<nav aria-label="On this page" class="mt-10 flex flex-wrap justify-center gap-2">
+  <a href="#new" class="pill">New arrivals</a>
+  <a href="#festive" class="pill">Festive collection</a>
+</nav>
+{% endcall %}
+
+{% set t1 %}New <em>arrivals</em>{% endset %}
+{{ arrivals_section("new", "Just designed", t1, "Fresh designs, ready to be made your own.", new_items, "New arrivals will appear here soon.", "New arrivals", names) }}
+{% set t2 %}The festive <em>collection</em>{% endset %}
+{{ arrivals_section("festive", "For celebrations", t2, "Pieces made for weddings, festivals and the days you will always remember.", festive_items, "The festive collection will appear here soon.", "The festive collection", names, alt=true) }}
+
+<section class="bg-ivory-200 py-24 text-center sm:py-[130px]">
+  <div class="wrap">
+    <span class="eyebrow">Bespoke</span>
+    <h2 class="h2 mx-auto max-w-[760px]">Don&#39;t see your piece? <em>We&#39;ll design it.</em></h2>
+    <a href="/request" class="btn-ink mt-10">Request a design</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{
+  "name": "uriel-css",
+  "private": true,
+  "description": "Builds static/css/site.css with Tailwind CSS. Node is only needed on the developer PC; the server just serves the built file.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i static/src/tailwind.css -o static/css/site.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i static/src/tailwind.css -o static/css/site.css --watch",
+    "build": "npm run build:css"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.13"
+  }
+}

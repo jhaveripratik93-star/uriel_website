@@ -1,0 +1,64 @@
+{%- from "_macros.html" import logo with context -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Uriel Diamonds by Vinay Jewellers | Bespoke Diamond Jewellery{% endblock %}</title>
+  <meta name="description" content="{% block description %}Bespoke diamond rings, earrings, chains and bracelets designed for you by Vinay Jewellers. Share your idea and see it become a finished jewel.{% endblock %}">
+  <meta name="theme-color" content="#0b2622">
+  {% block meta %}{% endblock %}
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}?v={{ config.get('ASSET_VERSION', '1') }}">
+  {# Marks the page as "JavaScript on" before it is drawn, so scroll-in effects never flash. #}
+  <script src="{{ url_for('static', filename='js/early.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/site.js') }}?v={{ config.get('ASSET_VERSION', '1') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="flex min-h-screen flex-col">
+  <a href="#main" class="absolute -left-[999px] top-2 z-[200] rounded bg-peacock-400 px-3.5 py-2 text-ink-950 focus:left-2">Skip to content</a>
+
+  {# Dark sticky nav, as on engagengrow.com: logo left, links centre, one outlined action right. #}
+  {%- set links = [("/transformations", "Transformations"), ("/collections", "Collections"), ("/arrivals", "New & Festive"), ("#about", "About"), ("#shop", "Contact")] -%}
+  <header class="sticky top-0 z-[100] bg-ink-900/[.96] text-ivory-200 backdrop-blur-md">
+    <div class="wrap flex h-[68px] items-center justify-between gap-4">
+      {{ logo() }}
+      <nav aria-label="Main" class="hidden xl:block">
+        <ul class="flex items-center gap-6 whitespace-nowrap text-xs font-medium uppercase tracking-[0.16em]">
+          {% for href, label in links %}
+          <li><a href="{{ href }}" class="no-underline opacity-85 transition hover:text-peacock-400 hover:opacity-100">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a href="/request" class="btn-line hidden whitespace-nowrap !px-[18px] !py-[11px] !text-[11px] text-peacock-400 sm:inline-flex">Request a design</a>
+        {# Mobile menu, no JavaScript needed. The header is the positioning parent. #}
+        <details class="group xl:hidden">
+          <summary aria-label="Menu" class="flex h-[42px] w-[42px] cursor-pointer list-none items-center justify-center rounded border border-ivory-200/35 text-lg text-ivory-100 [&::-webkit-details-marker]:hidden">
+            <span class="group-open:hidden" aria-hidden="true">☰</span>
+            <span class="hidden group-open:inline" aria-hidden="true">✕</span>
+          </summary>
+          <nav aria-label="Mobile" class="absolute inset-x-0 top-[68px] border-t border-peacock-400/20 bg-ink-900 shadow-deep">
+            <ul class="text-xs font-medium uppercase tracking-[0.18em]">
+              <li><a href="/" class="block border-b border-white/[.06] px-6 py-4 no-underline hover:text-peacock-400">Home</a></li>
+              {% for href, label in links %}
+              <li><a href="{{ href }}" class="block border-b border-white/[.06] px-6 py-4 no-underline hover:text-peacock-400">{{ label }}</a></li>
+              {% endfor %}
+              <li class="sm:hidden"><a href="/request" class="block px-6 py-4 text-peacock-400 no-underline">Request a design</a></li>
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1">{% block content %}{% endblock %}</main>
+
+  {% if not request_path.startswith('/admin') %}
+    {% include "_about_shop.html" %}
+  {% endif %}
+  {% include "_footer.html" %}
+</body>
+</html>

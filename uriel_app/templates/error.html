@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Page not found' if code == 404 else 'Something went wrong' }} | Uriel Diamonds{% endblock %}
+{% block content %}
+<section class="hero-bg on-dark">
+  <div class="wrap py-28 text-center">
+    <span class="eyebrow">{{ code }}</span>
+    <h1 class="h1 mx-auto mt-5 max-w-[760px]">{% if code == 404 %}This page is <em>not here</em>.{% else %}Something <em>went wrong</em>.{% endif %}</h1>
+    <p class="lead mx-auto">{{ message }}</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href="/" class="btn-peacock">Go to the home page</a>
+      <a href="/collections" class="btn-line text-ivory-100">See the collections</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

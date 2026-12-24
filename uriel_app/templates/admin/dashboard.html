@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+{% block title %}Owner Dashboard | Uriel Diamonds{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+{%- set requests = db.requests -%}
+{%- set journeys = db.journeys -%}
+{%- set items = db['items'] -%}
+{%- set categories = db.categories -%}
+{%- set promo = db.promo or {} -%}
+{%- set site = db.site -%}
+{%- set accept = "image/jpeg,image/png,image/webp" -%}
+
+{#
+  How this page works (static/js/admin.js):
+  - The tab buttons show one panel at a time; the open tab is kept in the address (#items).
+  - Every form with data-api sends its fields to the JSON API with fetch, shows any error,
+    and on success reloads the page with a confirmation message.
+#}
+<section class="mx-auto max-w-5xl px-6 py-12" data-dashboard>
+  <input type="hidden" id="csrf" value="{{ csrf_token() }}">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="font-serif text-4xl">Owner Dashboard</h1>
+    <div class="flex items-center gap-5 text-xs uppercase tracking-[0.2em]">
+      <a href="/" target="_blank" rel="noreferrer" class="border border-forest-800 px-4 py-2 hover:bg-forest-800 hover:text-ivory-200">View live site ↗</a>
+      <button type="button" data-logout class="underline">Log out</button>
+    </div>
+  </div>
+  <p class="mt-2 text-sm text-forest-800">Edits show a live preview below each form. After saving, use "View live site" to see the real home page.</p>
+  <p class="mt-1 text-sm text-forest-800">Every photo you upload is saved at the same size, 1600 × 1200 (landscape). Taller or wider photos are trimmed to fit, keeping the jewellery in frame. Landscape photos with the piece in the centre work best.</p>
+
+  {%- set tabs = [("requests", "Requests (%d)" % requests|length), ("new", "New transformation"), ("journeys", "Transformations (%d)" % journeys|length), ("items", "Pieces (%d)" % items|length), ("collections", "Collections"), ("site", "Home & About"), ("promo", "Promotion")] -%}
+  <div class="mt-6 flex flex-wrap gap-3" role="group" aria-label="Sections">
+    {% for id, label in tabs %}
+    <button type="button" data-tab="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+      class="px-5 py-2 text-xs uppercase tracking-[0.2em] aria-pressed:bg-forest-800 aria-pressed:text-ivory-200 [&:not([aria-pressed=true])]:border [&:not([aria-pressed=true])]:border-forest-800 [&:not([aria-pressed=true])]:text-forest-800">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <p data-notice-error role="alert" class="mt-5 text-sm text-red-700" hidden></p>
+  <p data-notice-ok role="status" class="mt-5 text-sm text-forest-700" hidden></p>
+
+  {# ── Requests ─────────────────────────────────────────────────────── #}
+  <div data-panel="requests" class="mt-6 space-y-4">
+    {% if not requests %}<p class="text-forest-800">No requests yet.</p>{% endif %}
+    {% for r in requests %}
+    <article class="border border-forest-700/30 bg-ivory-50 p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="font-serif text-2xl">{{ r.name }} <span class="text-base text-forest-700">· {{ r.type }}</span></p>
+          <p class="text-sm text-forest-800">{{ r.phone }}{% if r.email %} · {{ r.email }}{% endif %} · {{ r.createdAt | date_in }}</p>
+          {% if r.budget or r.metal %}
+          <p class="text-sm text-forest-800">{% if r.budget %}Budget: {{ r.budget }}{% endif %}{% if r.budget and r.metal %} · {% endif %}{% if r.metal %}Metal: {{ r.metal }}{% endif %}</p>
+          {% endif %}
+        </div>
+        <select aria-label="Status for {{ r.name }}" data-status-url="/api/admin/requests/{{ r.id }}" class="field !w-auto !py-2">
+          {% for s, label in [("new", "New"), ("in-progress", "In progress"), ("completed", "Completed")] %}
+          <option value="{{ s }}" {{ 'selected' if r.status == s }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <p class="mt-3 whitespace-pre-wrap text-sm">{{ r.details }}</p>
+      {% if r.images %}
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for src in r.images %}<a href="{{ src }}" target="_blank" rel="noreferrer"><img src="{{ src }}" alt="Reference" class="h-16 w-16 object-cover"></a>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="mt-4 flex gap-5 text-xs uppercase tracking-[0.15em]">
+        <button type="button" data-make-journey="{{ r.id }}" class="underline">Create transformation</button>
+        <button type="button" data-delete="/api/admin/requests/{{ r.id }}" data-confirm="Delete this request?" data-ok="Request deleted." class="text-red-700 underline">Delete</button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {# ── New transformation ───────────────────────────────────────────── #}
+  <form data-panel="new" hidden data-api="/api/admin/journeys" data-method="POST" data-ok="Transformation saved." data-after="journeys" class="mt-6 space-y-5">
+    <div>
+      <label for="requestId" class="label">Link to a client request (optional)</label>
+      <select id="requestId" name="requestId" class="field">
+        <option value="">None (manual entry)</option>
+        {% for r in requests %}<option value="{{ r.id }}">{{ r.name }} · {{ r.type }} · {{ r.createdAt | date_in }}</option>{% endfor %}
+      </select>
+      <p class="mt-1 text-xs text-forest-700">Linking copies the client's idea and reference images. The client's name is never shown publicly.</p>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label for="title" class="label">Title *</label>
+        <input id="title" name="title" required maxlength="120" class="field">
+      </div>
+      <div>
+        <label for="category" class="label">Category</label>
+        <select id="category" name="category" class="field"><option>Ring</option><option>Earrings</option><option>Bracelet</option><option>Other</option></select>
+      </div>
+    </div>
+    <div>
+      <label for="requestText" class="label">What the client asked for (public)</label>
+      <textarea id="requestText" name="requestText" rows="3" maxlength="2000" class="field" placeholder="Leave empty to use the linked request's text"></textarea>
+    </div>
+    {% for id, label, max in [("requestImages", "Extra request images", 5), ("customImages", "Customised design options", 8)] %}
+    <div>
+      <label for="{{ id }}" class="label">{{ label }}</label>
+      <input id="{{ id }}" name="{{ id }}" type="file" multiple accept="image/jpeg,image/png,image/webp" class="field">
+      <p class="mt-1 text-xs text-forest-700">Up to {{ max }} images, 8 MB each.</p>
+    </div>
+    {% endfor %}
+    <div>
+      <label for="customNote" class="label">Note about the customisation</label>
+      <textarea id="customNote" name="customNote" rows="3" maxlength="2000" class="field"></textarea>
+    </div>
+    <div>
+      <label for="finalImages" class="label">Final design photos</label>
+      <input id="finalImages" name="finalImages" type="file" multiple accept="image/jpeg,image/png,image/webp" class="field">
+      <p class="mt-1 text-xs text-forest-700">Up to 8 images, 8 MB each.</p>
+    </div>
+    <div>
+      <label for="finalNote" class="label">Note about the final piece</label>
+      <textarea id="finalNote" name="finalNote" rows="3" maxlength="2000" class="field"></textarea>
+    </div>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="published"> Publish on the website now</label>
+    <button type="submit" class="btn-ink" data-busy-text="Saving…">Save transformation</button>
+  </form>
+
+  {# ── Transformations ──────────────────────────────────────────────── #}
+  <div data-panel="journeys" hidden class="mt-6 space-y-4">
+    {% if not journeys %}<p class="text-forest-800">No transformations yet.</p>{% endif %}
+    {% for j in journeys %}
+    <article class="flex flex-wrap items-center justify-between gap-4 border border-forest-700/30 bg-ivory-50 p-5">
+      <div>
+        <p class="font-serif text-2xl">{{ j.title }}</p>
+        <p class="text-sm text-forest-800">{{ j.category }} · {{ j.createdAt | date_in }} · {{ "Published" if j.published else "Draft" }}</p>
+      </div>
+      <div class="flex gap-5 text-xs uppercase tracking-[0.15em]">
+        <a href="/admin/preview/{{ j.id }}" target="_blank" rel="noreferrer" class="underline">Preview</a>
+        <button type="button" data-publish="/api/admin/journeys/{{ j.id }}" data-value="{{ 'false' if j.published else 'true' }}" class="underline">{{ "Unpublish" if j.published else "Publish" }}</button>
+        <button type="button" data-delete="/api/admin/journeys/{{ j.id }}" data-confirm="Delete this transformation and its images?" data-ok="Transformation deleted." class="text-red-700 underline">Delete</button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {# ── Pieces ───────────────────────────────────────────────────────── #}
+  {% macro item_form(item, uid, submit_label, url, method, ok) %}
+  <form data-api="{{ url }}" data-method="{{ method }}" data-ok="{{ ok }}" class="space-y-4" {% if not item %}data-item-preview{% endif %}>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label for="{{ uid }}-title" class="label">Name *</label>
+        <input id="{{ uid }}-title" name="title" required maxlength="100" value="{{ item.title if item else '' }}" class="field">
+      </div>
+      <div>
+        <label for="{{ uid }}-cat" class="label">Category *</label>
+        <select id="{{ uid }}-cat" name="category" class="field">
+          {% for c in db.categories %}<option value="{{ c.slug }}" {{ 'selected' if item and item.category == c.slug }}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="{{ uid }}-desc" class="label">Text shown to visitors</label>
+      <textarea id="{{ uid }}-desc" name="description" rows="3" maxlength="800" class="field" placeholder="Metal, stones, what makes this piece special…">{{ item.description if item else '' }}</textarea>
+    </div>
+    <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <label class="flex items-center gap-2"><input type="checkbox" name="isNew" {{ 'checked' if (item.isNew if item else true) }}> Show in New arrivals</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="festive" {{ 'checked' if item and item.festive }}> Show in Festive collection</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="spin" data-spin-toggle {{ 'checked' if item and item.spin }}> Photos are a 360° turntable sequence</label>
+    </div>
+    <p data-spin-hint class="text-xs text-forest-700" {{ '' if item and item.spin else 'hidden' }}>Upload the photos in order, taken all the way around the piece (at least 8 works best). Visitors can then drag to spin it.</p>
+    <div>
+      <label for="{{ uid }}-img" class="label">{{ "Add more photos" if item else "Photos *" }} (up to 8 at a time, JPG/PNG/WebP, 8 MB each)</label>
+      <input id="{{ uid }}-img" name="images" type="file" multiple {{ '' if item else 'required' }} accept="image/jpeg,image/png,image/webp" class="field">
+    </div>
+    {% if item %}
+    <fieldset>
+      <legend class="label">Current photos (tick to remove)</legend>
+      <div class="flex flex-wrap gap-3">
+        {% for src in item.images %}
+        <label class="block text-center text-xs">
+          <img src="{{ src }}" alt="Photo {{ loop.index }}" class="h-16 w-16 object-cover">
+          <input type="checkbox" name="removeImages" value="{{ src }}" class="mt-1" aria-label="Remove photo {{ loop.index }}">
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">{{ submit_label }}</button>
+      {% if item %}<button type="button" data-close-edit="{{ item.id }}" class="btn-outline">Cancel</button>{% endif %}
+    </div>
+    {% if not item %}
+    <div class="mt-6 border border-peacock-500">
+      <p class="bg-peacock-500 px-4 py-2 text-xs uppercase tracking-[0.25em] text-ivory-50">Live preview <span class="opacity-70">(not saved until you click the button)</span></p>
+      <div class="max-w-xs bg-ivory-100 p-4">
+        <div data-preview-card></div>
+        <p data-preview-empty class="mt-2 text-xs text-forest-700">Choose photos to see them here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </form>
+  {% endmacro %}
+
+  <div data-panel="items" hidden class="mt-6 space-y-10">
+    <section aria-labelledby="add-item">
+      <h2 id="add-item" class="font-serif text-2xl">Add a piece</h2>
+      <p class="mb-4 text-sm text-forest-800">Pieces appear in their category under Collections. Tick New or Festive to also show them on those pages (new ones also appear on the home page).</p>
+      {{ item_form(none, "new", "Add to website", "/api/admin/items", "POST", "Item added to the website.") }}
+    </section>
+
+    <section aria-labelledby="all-items">
+      <h2 id="all-items" class="font-serif text-2xl">All pieces ({{ items|length }})</h2>
+      <div class="mt-4 space-y-3">
+        {% if not items %}<p class="text-forest-800">No pieces yet.</p>{% endif %}
+        {% for it in items %}
+        <article class="border border-forest-700/30 bg-ivory-50 p-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <img src="{{ it.images[0] if it.images else '' }}" alt="" class="h-16 w-16 object-cover">
+            <div class="min-w-0 flex-1">
+              <p class="font-serif text-xl">{{ it.title }}</p>
+              <p class="text-sm text-forest-800">
+                {{ names.get(it.category, it.category) }} · {{ plural(it.images|length, 'photo') }}{% if it.isNew %} · New{% endif %}{% if it.festive %} · Festive{% endif %}{% if it.spin %} · 360°{% endif %}
+              </p>
+            </div>
+            <div class="flex gap-5 text-xs uppercase tracking-[0.15em]">
+              <button type="button" data-edit="{{ it.id }}" aria-expanded="false" class="underline">Edit</button>
+              <button type="button" data-delete="/api/admin/items/{{ it.id }}" data-confirm='Remove "{{ it.title }}" from the website?' data-ok="Item removed." class="text-red-700 underline">Remove</button>
+            </div>
+          </div>
+          <div data-edit-box="{{ it.id }}" hidden class="mt-4 border-t border-forest-700/20 pt-4">
+            {{ item_form(it, "e-" ~ it.id, "Save changes", "/api/admin/items/" ~ it.id, "PUT", "Item updated.") }}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  {# ── Collections ──────────────────────────────────────────────────── #}
+  {% macro category_form(c, uid, submit_label, url, method, ok) %}
+  <form data-api="{{ url }}" data-method="{{ method }}" data-ok="{{ ok }}" class="space-y-4 border border-forest-700/30 bg-ivory-50 p-5">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="{{ uid }}-name" class="label">Name *</label>
+        <input id="{{ uid }}-name" name="name" required maxlength="40" value="{{ c.name if c else '' }}" class="field">
+      </div>
+      <div class="sm:col-span-2">
+        <label for="{{ uid }}-desc" class="label">Text shown at the top of this category</label>
+        <textarea id="{{ uid }}-desc" name="description" rows="2" maxlength="600" class="field">{{ c.description if c else '' }}</textarea>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-end gap-5">
+      {% if c and c.image %}<img src="{{ c.image }}" alt="{{ c.name }} cover" class="h-16 w-16 object-cover">{% endif %}
+      <div class="min-w-0 flex-1">
+        <label for="{{ uid }}-img" class="label">Cover photo (optional, otherwise the first piece is used)</label>
+        <input id="{{ uid }}-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field">
+      </div>
+      {% if c and c.image %}<label class="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="removeImage"> Remove cover</label>{% endif %}
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">{{ submit_label }}</button>
+      {% if c %}
+      <span class="text-sm text-forest-800">{{ plural(counts.get(c.slug, 0), 'piece') }}</span>
+      <button type="button" data-delete="/api/admin/categories/{{ c.slug }}" data-confirm='Delete the "{{ c.name }}" category?' data-ok="Category deleted." class="text-xs uppercase tracking-[0.15em] text-red-700 underline">Delete category</button>
+      {% endif %}
+    </div>
+  </form>
+  {% endmacro %}
+
+  <div data-panel="collections" hidden class="mt-6 space-y-8">
+    <p class="text-sm text-forest-800">These are the categories on the Collections page. Edit the text visitors see at the top of each one.</p>
+    <div class="space-y-4">
+      {% for c in categories %}{{ category_form(c, "c-" ~ c.slug, "Save", "/api/admin/categories/" ~ c.slug, "PUT", "Category saved.") }}{% endfor %}
+    </div>
+    <section aria-labelledby="add-cat">
+      <h2 id="add-cat" class="mb-3 font-serif text-2xl">Add a category</h2>
+      {{ category_form(none, "c-new", "Add category", "/api/admin/categories", "POST", "Category added.") }}
+    </section>
+  </div>
+
+  {# ── Home & About ─────────────────────────────────────────────────── #}
+  {% macro field(id, label, hint='') %}
+  <div>
+    <label for="{{ id }}" class="label">{{ label }}</label>
+    {{ caller() }}
+    {% if hint %}<p class="mt-1 text-xs text-forest-700">{{ hint }}</p>{% endif %}
+  </div>
+  {% endmacro %}
+  {%- set home, about, shop = site.home, site.about, site.shop -%}
+  <form data-panel="site" hidden data-api="/api/admin/site" data-method="POST" data-ok="Saved. Open the live site to see the changes." class="mt-6 space-y-10">
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Home page (left side)</legend>
+      <p class="text-sm text-forest-800">The information beside the "New Designs" slider at the top of the home page.</p>
+      {% call field("home_eyebrow", "Small label") %}<input id="home_eyebrow" name="home_eyebrow" maxlength="60" value="{{ home.eyebrow }}" class="field">{% endcall %}
+      {% call field("home_headline", "Headline *", "A comma splits the headline into two lines, e.g. “Your imagination, set in diamonds.”") %}<input id="home_headline" name="home_headline" required maxlength="120" value="{{ home.headline }}" class="field">{% endcall %}
+      {% call field("home_text", "Short text") %}<textarea id="home_text" name="home_text" rows="3" maxlength="400" class="field">{{ home.text }}</textarea>{% endcall %}
+      {% call field("home_updates", "Latest updates (one per line)", "These scroll automatically in a box on the home page. Leave empty to hide the box.") %}<textarea id="home_updates" name="home_updates" rows="5" maxlength="2400" class="field">{{ home.updates | join("\n") }}</textarea>{% endcall %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call field("home_ctaLabel", "Button text") %}<input id="home_ctaLabel" name="home_ctaLabel" maxlength="30" value="{{ home.ctaLabel }}" class="field">{% endcall %}
+        {% call field("home_ctaLink", "Button link", "Starts with / or https://") %}<input id="home_ctaLink" name="home_ctaLink" maxlength="300" value="{{ home.ctaLink }}" class="field">{% endcall %}
+      </div>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">About section (every page)</legend>
+      {% call field("about_title", "Title") %}<input id="about_title" name="about_title" maxlength="120" value="{{ about.title }}" class="field">{% endcall %}
+      {% call field("about_text", "Text", "Leave a blank line between paragraphs.") %}<textarea id="about_text" name="about_text" rows="6" maxlength="3000" class="field">{{ about.text }}</textarea>{% endcall %}
+      <div class="flex flex-wrap items-end gap-5">
+        {% if about.image %}<img src="{{ about.image }}" alt="Current about photo" class="h-16 w-16 object-cover">{% endif %}
+        <div class="min-w-0 flex-1">
+          {% call field("about_image", "Photo (optional)") %}<input id="about_image" name="about_image" type="file" accept="image/jpeg,image/png,image/webp" class="field">{% endcall %}
+        </div>
+        {% if about.image %}<label class="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="about_removeImage"> Remove photo</label>{% endif %}
+      </div>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Shop information (every page)</legend>
+      {% call field("shop_name", "Shop name") %}<input id="shop_name" name="shop_name" maxlength="100" value="{{ shop.name }}" class="field">{% endcall %}
+      {% call field("shop_address", "Address") %}<textarea id="shop_address" name="shop_address" rows="3" maxlength="300" class="field">{{ shop.address }}</textarea>{% endcall %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call field("shop_phone", "Phone") %}<input id="shop_phone" name="shop_phone" maxlength="30" value="{{ shop.phone }}" class="field">{% endcall %}
+        {% call field("shop_whatsapp", "WhatsApp number", "With country code, e.g. +919876543210") %}<input id="shop_whatsapp" name="shop_whatsapp" maxlength="20" value="{{ shop.whatsapp }}" class="field">{% endcall %}
+        {% call field("shop_email", "Email") %}<input id="shop_email" name="shop_email" type="email" maxlength="120" value="{{ shop.email }}" class="field">{% endcall %}
+        {% call field("shop_instagram", "Instagram username", "Without the @") %}<input id="shop_instagram" name="shop_instagram" maxlength="60" value="{{ shop.instagram }}" class="field">{% endcall %}
+      </div>
+      {% call field("shop_hours", "Opening hours", "One line per day or range.") %}<textarea id="shop_hours" name="shop_hours" rows="3" maxlength="300" class="field">{{ shop.hours }}</textarea>{% endcall %}
+      {% call field("shop_mapUrl", "Map link", "A Google Maps share link, starting with https://") %}<input id="shop_mapUrl" name="shop_mapUrl" maxlength="500" value="{{ shop.mapUrl }}" class="field">{% endcall %}
+    </fieldset>
+    <button type="submit" class="btn-ink" data-busy-text="Saving…">Save changes</button>
+  </form>
+
+  {# ── Promotion ────────────────────────────────────────────────────── #}
+  <div data-panel="promo" hidden>
+    <form data-api="/api/admin/promo" data-method="POST" data-ok="Promotion saved." data-promo-form data-saved-image="{{ promo.image or '' }}" class="mt-6 space-y-5">
+      <p class="text-sm text-forest-800">A banner shown near the top of the home page, for offers, festivals or announcements.</p>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="enabled" {{ 'checked' if promo.get('enabled', true) }}> Show this promotion on the home page</label>
+      <div>
+        <label for="eyebrow" class="label">Small label (optional)</label>
+        <input id="eyebrow" name="eyebrow" maxlength="60" value="{{ promo.eyebrow or '' }}" placeholder="e.g. Festive offer" class="field">
+      </div>
+      <div>
+        <label for="headline" class="label">Headline *</label>
+        <input id="headline" name="headline" required maxlength="120" value="{{ promo.headline or '' }}" class="field">
+      </div>
+      <div>
+        <label for="text" class="label">Message</label>
+        <textarea id="text" name="text" rows="3" maxlength="500" class="field">{{ promo.text or '' }}</textarea>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="ctaLabel" class="label">Button text</label>
+          <input id="ctaLabel" name="ctaLabel" maxlength="30" value="{{ promo.ctaLabel or '' }}" placeholder="Request a design" class="field">
+        </div>
+        <div>
+          <label for="ctaLink" class="label">Button link</label>
+          <input id="ctaLink" name="ctaLink" maxlength="300" value="{{ promo.ctaLink or '' }}" placeholder="/request or https://..." class="field">
+        </div>
+      </div>
+      <div>
+        <label for="promoImage" class="label">Banner image (optional)</label>
+        <input id="promoImage" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field">
+        {% if promo.image %}<label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="removeImage"> Remove current image</label>{% endif %}
+      </div>
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">Save promotion</button>
+    </form>
+    <div class="mt-8 border border-peacock-500">
+      <p class="bg-peacock-500 px-4 py-2 text-xs uppercase tracking-[0.25em] text-ivory-50">Live preview · Promotion banner <span class="opacity-70">(not saved until you click Save)</span></p>
+      <div class="overflow-hidden bg-ivory-100" data-promo-preview></div>
+    </div>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% endblock %}

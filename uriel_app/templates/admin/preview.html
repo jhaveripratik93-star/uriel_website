@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import journey_card %}
+{% block title %}Preview | Uriel Diamonds{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+{# Owner-only preview of a transformation exactly as visitors will see it, even if it is still a draft. #}
+<section class="mx-auto max-w-6xl px-6 py-12">
+  <div class="mb-8 flex flex-wrap items-center justify-between gap-3 border border-peacock-500 bg-ivory-200 px-5 py-3 text-sm">
+    <p><strong>Preview</strong> · {{ "This transformation is live on the website." if journey.published else "Draft: visitors cannot see this yet." }}</p>
+    <a href="/admin#journeys" class="underline">Back to dashboard</a>
+  </div>
+  {{ journey_card(journey) }}
+</section>
+{% endblock %}

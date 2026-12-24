@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, item_card %}
+{% block title %}{{ category.name }} | Uriel Diamonds{% endblock %}
+{% block content %}
+{% call page_hero([("Home", "/"), ("Collections", "/collections"), (category.name, none)], "The collection", category.name, category.description, hero_image) %}
+<nav aria-label="Collections" class="mt-10 flex flex-wrap justify-center gap-2">
+  {% for c in db.categories %}
+  <a href="/collections/{{ c.slug }}" {% if c.slug == category.slug %}aria-current="page"{% endif %} class="pill">{{ c.name }}</a>
+  {% endfor %}
+</nav>
+{% endcall %}
+
+<section class="block-pad !pt-16">
+  <div class="wrap">
+    <p class="mb-10 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-ink-muted">{{ plural(items|length, 'design') }}</p>
+    {% if not items %}
+    <div class="rounded-md border border-line bg-ivory-50 p-12 text-center">
+      <h2 class="text-[26px]">New {{ category.name | lower }} are being designed.</h2>
+      <a href="/request" class="btn-ink mt-8">Request a bespoke piece</a>
+    </div>
+    {% else %}
+    <ul class="grid list-none gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {% for it in items %}<li>{{ item_card(it, category.name, show_category=false) }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

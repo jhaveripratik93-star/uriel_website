@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import breadcrumb %}
+{% block title %}Request a Design | Uriel Diamonds{% endblock %}
+{% block content %}
+{{ breadcrumb([("Home", "/"), ("Request a Design", none)], dark=true) }}
+{# Text and steps on the left, a light form card on the right. #}
+<section class="hero-bg on-dark">
+  <div class="wrap grid items-start gap-14 pb-24 pt-14 sm:pt-20 lg:grid-cols-2 lg:gap-20">
+    <div class="lg:sticky lg:top-28">
+      <span class="eyebrow">Bespoke service</span>
+      <h1 class="h1 mt-5">Tell us what <em>you imagine</em>.</h1>
+      <p class="lead">Vinay will review your idea personally and come back to you with customised design options.</p>
+      <ol class="mt-12 grid list-none gap-7">
+        {% for t, d in steps %}
+        <li class="flex gap-5">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-peacock-400 font-serif text-xl text-peacock-400" aria-hidden="true">{{ loop.index }}</span>
+          <span>
+            <strong class="block font-serif text-[19px] font-medium text-ivory-50">{{ t }}</strong>
+            <span class="mt-1 block text-sm text-ivory-200/70">{{ d }}</span>
+          </span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="form-card">
+      <div data-request-done hidden role="status" class="py-16 text-center">
+        <p class="eyebrow">Request received</p>
+        <p class="mt-5 font-serif text-4xl font-light text-ink">Thank you</p>
+        <p class="lead mx-auto mt-4 max-w-sm">Vinay will review your idea and contact you soon.</p>
+      </div>
+      <div data-request-body>
+        <h2 class="text-[28px]">Your request</h2>
+        <p class="mt-1.5 text-[14.5px] text-ink-muted">Fields marked * are required.</p>
+        <form data-request-form action="/api/requests" method="post" enctype="multipart/form-data" class="mt-8 space-y-7">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {# Honeypot for bots; hidden from people and assistive tech #}
+          <input type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+          <div>
+            <label for="name" class="label">Your name *</label>
+            <input id="name" name="name" required maxlength="100" autocomplete="name" class="field">
+          </div>
+          <div class="grid gap-7 sm:grid-cols-2">
+            <div>
+              <label for="phone" class="label">Phone / WhatsApp *</label>
+              <input id="phone" name="phone" type="tel" required maxlength="30" autocomplete="tel" class="field">
+            </div>
+            <div>
+              <label for="email" class="label">Email</label>
+              <input id="email" name="email" type="email" maxlength="120" autocomplete="email" class="field">
+            </div>
+          </div>
+          <div>
+            <label for="type" class="label">Type of ornament *</label>
+            <select id="type" name="type" required class="field">
+              <option value="" disabled {{ 'selected' if not defaults.type }}>Select…</option>
+              {% for t in types %}<option {{ 'selected' if t == defaults.type }}>{{ t }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="grid gap-7 sm:grid-cols-2">
+            <div>
+              <label for="budget" class="label">Budget (optional)</label>
+              <input id="budget" name="budget" maxlength="60" class="field">
+            </div>
+            <div>
+              <label for="metal" class="label">Metal / stone (optional)</label>
+              <input id="metal" name="metal" maxlength="60" placeholder="e.g. 18k yellow gold" class="field">
+            </div>
+          </div>
+          <div>
+            <label for="details" class="label">Describe your idea *</label>
+            <textarea id="details" name="details" required rows="5" maxlength="3000" class="field">{{ defaults.details }}</textarea>
+          </div>
+          <div>
+            <label for="images" class="label">Reference images (up to 5, JPG/PNG/WebP, 8 MB each)</label>
+            <input id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple class="field file:mr-4 file:border-0 file:bg-ivory-200 file:px-4 file:py-2 file:text-[11px] file:uppercase file:tracking-[0.2em] file:text-ink">
+          </div>
+          <p data-error role="alert" class="text-sm text-red-700" hidden></p>
+          <button type="submit" class="btn-ink w-full" data-busy-text="Sending…">Send my request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

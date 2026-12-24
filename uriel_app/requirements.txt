@@ -1,0 +1,6 @@
+# Same versions as stockbata_app, so the server's pip cache is reused.
+Flask==3.1.1
+Flask-WTF==1.2.1
+gunicorn==21.2.0
+pillow==12.0.0
+python-dotenv==1.0.1

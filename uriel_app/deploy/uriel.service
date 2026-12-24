@@ -1,0 +1,23 @@
+[Unit]
+Description=Uriel Diamonds website (Flask + Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+# Runs as its own user (not root): it can only write to /opt/uriel_app/data.
+User=uriel
+Group=uriel
+WorkingDirectory=/opt/uriel_app
+# SECRET_KEY, ADMIN_PASSWORD, FLASK_ENV, PORT come from this file.
+EnvironmentFile=/opt/uriel_app/.env
+ExecStart=/opt/uriel_app/.venv/bin/gunicorn -c /opt/uriel_app/gunicorn.conf.py app:app
+Restart=always
+RestartSec=3
+LimitNOFILE=8192
+# Extra hardening: no privilege escalation, read-only system folders, private /tmp.
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

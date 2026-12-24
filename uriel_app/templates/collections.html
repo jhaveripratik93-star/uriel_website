@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, category_tiles %}
+{% block title %}Collections | Uriel Diamonds{% endblock %}
+{% block content %}
+{% set t %}Choose <em>your jewel</em>{% endset %}
+{{ page_hero([("Home", "/"), ("Collections", none)], "The collections", t, "Every piece can be made your own. Select a collection to see what Vinay has designed.") }}
+<section class="block-pad">
+  <div class="wrap">{{ category_tiles(cards, large=true) }}</div>
+</section>
+{% endblock %}
