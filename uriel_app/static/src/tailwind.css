@@ -7,14 +7,19 @@
 @font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("../fonts/fraunces-latin-wght-italic.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); }
 
-/* Design system adapted from engagengrow.com (landing_v2.html), with peacock green as the accent. */
+/* Layout and type follow engagengrow.com / stockbata.in. Colours come from the client's logo card:
+   - sage #9bbab5 (the logo's background) for the header, page tops, the process and shop bands and
+     the footer (.on-sage, .sage-band);
+   - warm ivory for the content sections and cards;
+   - gold for accents: eyebrows, italic words, the main button, badges, lines;
+   - logo green #304836 for text and the dark buttons. */
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body { @apply bg-ivory-100 font-sans text-ink antialiased; line-height: 1.6; overflow-x: hidden; }
   h1, h2, h3 { @apply font-serif font-medium; letter-spacing: -0.01em; line-height: 1.12; }
-  :focus-visible { outline: 2px solid theme("colors.peacock.500"); outline-offset: 3px; }
-  ::selection { @apply bg-peacock-100 text-ink; }
+  :focus-visible { outline: 2px solid theme("colors.gold.600"); outline-offset: 3px; }
+  ::selection { @apply bg-gold-100 text-ink; }
 }
 
 /* Used by the showcase's progress line (set inline, so Tailwind won't generate it) */
@@ -28,44 +33,58 @@
   .wrap { @apply mx-auto max-w-wrap px-6; }
 
   /* ── Type ── */
-  .eyebrow { @apply block text-xs font-semibold uppercase text-peacock-600; letter-spacing: 0.32em; }
-  .on-dark .eyebrow { @apply text-peacock-400; }
+  .eyebrow { @apply block text-xs font-semibold uppercase text-gold-800; letter-spacing: 0.32em; }
+  .on-sage .eyebrow { @apply text-ink-900; }
   .h1 { font-size: clamp(38px, 5.6vw, 64px); }
   .h2 { font-size: clamp(30px, 4vw, 46px); @apply mt-3.5; }
-  .h1 em, .h2 em, h3 em { @apply italic text-peacock-600; }
-  .on-dark .h1 em, .on-dark .h2 em, .on-dark h3 em { @apply text-peacock-400; }
+  .h1 em, .h2 em, h3 em { @apply italic text-gold-700; }
+  /* Deep gold on sage: only used for large italic words, where it is readable. */
+  .on-sage .h1 em, .on-sage .h2 em, .on-sage h3 em { @apply text-gold-900; }
   .lead { @apply mt-5 max-w-[560px] text-lg text-ink-soft; }
-  .on-dark .lead { color: rgba(242, 236, 223, 0.82); }
-  .on-dark { @apply text-ivory-200; }
-  .on-dark h1, .on-dark h2, .on-dark h3 { @apply text-ivory-50; }
+  .on-sage .lead { @apply text-ink-900; }
+  .on-sage { @apply text-ink-900; }
+  .on-sage h1, .on-sage h2, .on-sage h3 { @apply text-ink-950; }
+
 
   /* ── Buttons: one primary style, one quiet style (as on engagengrow) ── */
   .btn { @apply inline-flex cursor-pointer items-center justify-center gap-2.5 rounded border border-transparent px-[30px] py-[15px] text-[13px] font-semibold uppercase leading-none no-underline transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; letter-spacing: 0.16em; }
-  .btn-peacock { @apply btn bg-peacock-400 text-ink-950 hover:bg-peacock-300; }
-  .btn-ink { @apply btn bg-ink-900 text-ivory-100 hover:bg-ink-700; }
-  .btn-line { @apply btn border-current bg-transparent hover:bg-peacock-500/10; }
+  /* Gold button with logo-green text, as on stockbata.in. */
+  .btn-gold-main { @apply btn border-gold-600/50 bg-gold-400 text-ink-950 shadow-card hover:bg-gold-300; }
+  /* Logo-green button (the exact green of the logo lettering). */
+  .btn-ink { @apply btn bg-ink-800 text-ivory-50 hover:bg-ink-700; }
+  .btn-line { @apply btn border-current bg-transparent hover:bg-gold-500/10; }
   /* Older names, still used by the owner dashboard and forms */
   .btn-green { @apply btn-ink; }
   .btn-outline { @apply btn-line text-ink; }
-  .btn-gold { @apply btn-peacock; }
+  .btn-gold { @apply btn-gold-main; }
 
   /* Text link with an arrow that slides on hover */
-  .link-arrow { @apply inline-flex items-center gap-2 text-[12px] font-semibold uppercase text-peacock-700 no-underline transition-colors hover:text-ink; letter-spacing: 0.16em; }
+  .link-arrow { @apply inline-flex items-center gap-2 text-[12px] font-semibold uppercase text-gold-800 no-underline transition-colors hover:text-ink; letter-spacing: 0.16em; }
   .link-arrow::after { content: "→"; @apply transition-transform duration-200; }
   .link-arrow:hover::after { transform: translateX(4px); }
-  .on-dark .link-arrow { @apply text-peacock-400 hover:text-ivory-50; }
+  .on-sage .link-arrow { @apply text-ink-900 hover:text-gold-900; }
 
   /* ── Sections ── */
   .block-pad { @apply py-[84px] sm:py-[120px]; }
   .alt { @apply border-y border-line bg-ivory-50; }
-  .dark { @apply bg-ink-900 text-ivory-200; }
-  .hero-bg { background: radial-gradient(120% 80% at 50% 0%, theme("colors.ink.700") 0%, theme("colors.ink.900") 55%, theme("colors.ink.950") 100%); }
+  .sage-band { @apply border-y border-ink-800/10 bg-sage-400 text-ink-900; }
+  /* Page tops: warm ivory with a soft gold glow at the top (the sage is kept for the header and bands). */
+  .hero-bg { @apply border-b border-line; background: radial-gradient(110% 75% at 50% 0%, theme("colors.gold.100") 0%, theme("colors.ivory.100") 60%, theme("colors.ivory.200") 100%); }
+
+  /* Cards, as on stockbata.in: near-white on ivory, a fine border and a soft shadow.
+     On the lighter .alt sections the card takes the warmer ivory so it still stands out. */
+  .card { @apply overflow-hidden rounded-lg border border-line bg-ivory-50 shadow-card; }
+  .alt .card { @apply bg-ivory-100; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-lift; }
+  /* Small tinted square holding a line icon. */
+  .icon-tile { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-gold-500/35 bg-gold-100 text-gold-800; }
+  .on-sage .icon-tile { @apply border-gold-600/40 bg-ivory-50/70 text-ink-800; }
 
   /* A screenshot-style photo: fine border, rounded corners, soft shadow */
-  .shot { @apply overflow-hidden rounded-md border border-line bg-white shadow-shot; }
+  .shot { @apply overflow-hidden rounded-lg border border-line bg-ivory-50 shadow-shot; }
   /* Tinted panel offset behind a photo (engagengrow's .story-pic::before) */
   .offset-panel { @apply relative; }
-  .offset-panel::before { content: ""; @apply absolute rounded-md bg-peacock-100; inset: 8% 4% -6% 10%; z-index: 0; }
+  .offset-panel::before { content: ""; @apply absolute rounded-md bg-sage-200; inset: 8% 4% -6% 10%; z-index: 0; }
   .offset-panel.rev::before { inset: 8% 10% -6% 4%; }
   @media (min-width: 1024px) {
     .offset-panel::before { inset: 10% -4% -7% 14%; }
@@ -76,25 +95,21 @@
   /* List with a short accent dash before each item */
   .checks { @apply mt-8 grid list-none gap-3.5; }
   .checks li { @apply relative pl-[30px] text-ink-soft; }
-  .checks li::before { content: ""; @apply absolute left-0 top-[11px] h-px w-4 bg-peacock-500; }
-  .on-dark .checks li { color: rgba(242, 236, 223, 0.82); }
+  .checks li::before { content: ""; @apply absolute left-0 top-[11px] h-px w-4 bg-gold-500; }
+  .on-sage .checks li { @apply text-ink-900; }
 
   /* Pill tabs */
-  .pill { @apply inline-flex items-center rounded-full border border-line px-[18px] py-2.5 text-[13px] font-medium text-ink-soft no-underline transition-colors hover:border-peacock-500 hover:text-ink; }
+  .pill { @apply inline-flex items-center rounded-full border border-line px-[18px] py-2.5 text-[13px] font-medium text-ink-soft no-underline transition-colors hover:border-gold-500 hover:text-ink; }
   .pill[aria-current="page"], .pill[aria-selected="true"] { @apply border-ink-900 bg-ink-900 text-ivory-100; }
-  .on-dark .pill { @apply border-ivory-200/25 text-ivory-200/85 hover:border-peacock-400 hover:text-ivory-50; }
-  .on-dark .pill[aria-current="page"] { @apply border-peacock-400 bg-peacock-400 text-ink-950; }
+  .on-sage .pill { @apply border-ink-800/30 bg-ivory-50/40 text-ink-900 hover:border-gold-600 hover:bg-ivory-50/70; }
+  .on-sage .pill[aria-current="page"] { @apply border-gold-600 bg-gold-400 text-ink-950; }
 
   /* ── Forms ── */
   .label { @apply mb-2 block text-[11px] font-semibold uppercase text-ink-soft; letter-spacing: 0.2em; }
-  .field { @apply w-full rounded border border-line-strong bg-white px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ink-700 focus:shadow-[0_0_0_3px_rgba(29,74,65,.15)]; }
-  .form-card { @apply rounded-md border-t-[3px] border-peacock-500 bg-ivory-50 px-6 py-8 text-ink shadow-deep sm:px-10 sm:py-11; }
-  .on-dark .form-card h1, .on-dark .form-card h2, .on-dark .form-card h3 { @apply text-ink; }
-  .on-dark .form-card .eyebrow { @apply text-peacock-600; }
-
-  /* Small dark floating label card (engagengrow's .float) */
-  .float-card { @apply rounded-md border border-peacock-400/40 bg-ink-950/90 px-5 py-4 text-left text-ivory-100 shadow-[0_18px_40px_rgba(0,0,0,.35)] backdrop-blur; }
-  .float-card small { @apply block text-[10px] font-semibold uppercase text-peacock-400; letter-spacing: 0.24em; }
+  .field { @apply w-full rounded-md border border-line-strong bg-ivory-100 px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ink-700 focus:bg-white focus:shadow-[0_0_0_3px_rgba(201,163,92,.30)]; }
+  .form-card { @apply rounded-lg border border-line bg-ivory-50 px-6 py-8 text-ink shadow-deep sm:px-10 sm:py-11; }
+  /* Light cards placed on a dark section keep dark headings. */
+  .on-sage .form-card .eyebrow { @apply text-gold-700; }
 
   /* Line icons */
   .ico { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

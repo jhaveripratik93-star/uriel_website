@@ -37,6 +37,42 @@
     button.disabled = busy;
   }
 
+  // ── Owner app: register the background script (needed to install and for notifications) ──
+  const swReady = "serviceWorker" in navigator
+    ? navigator.serviceWorker.register("/sw.js", { scope: "/admin" }).then(() => navigator.serviceWorker.ready).catch(() => null)
+    : Promise.resolve(null);
+
+  // ── Install page (/app → /admin/install) ────────────────────────────────────
+
+  const installBox = document.querySelector("[data-install]");
+  if (installBox) {
+    const part = (n) => installBox.querySelector(`[data-install-${n}]`);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const only = (name) => ["prompt", "android", "ios", "done"].forEach((n) => (part(n).hidden = n !== name));
+
+    if (standalone) {
+      location.replace("/admin#requests"); // already opened as the app
+    } else if (isIOS) {
+      only("ios");
+    } else {
+      // Show the manual steps unless the browser offers its own install prompt.
+      only("android");
+      const offer = () => window.__urielInstall && only("prompt");
+      offer();
+      window.addEventListener("uriel-install-ready", offer);
+      part("btn").addEventListener("click", async () => {
+        const ev = window.__urielInstall;
+        if (!ev) return only("android");
+        ev.prompt();
+        const choice = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+        window.__urielInstall = null;
+        only(choice.outcome === "accepted" ? "done" : "android");
+      });
+      window.addEventListener("appinstalled", () => only("done"));
+    }
+  }
+
   // ── Login ──────────────────────────────────────────────────────────────────
 
   const login = document.querySelector("[data-login-form]");
@@ -60,6 +96,101 @@
 
   const dash = document.querySelector("[data-dashboard]");
   if (!dash) return;
+
+  // ── Notifications on this phone ────────────────────────────────────────────
+
+  const push = dash.querySelector("[data-push]");
+  if (push) {
+    const q = (s) => push.querySelector(s);
+    const statusEl = q("[data-push-status]"), helpEl = q("[data-push-help]");
+    const onBtn = q("[data-push-on]"), offBtn = q("[data-push-off]"), testBtn = q("[data-push-test]");
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+    const show = (status, help, buttons) => {
+      statusEl.textContent = status;
+      helpEl.textContent = help || "";
+      helpEl.hidden = !help;
+      onBtn.hidden = !buttons.includes("on");
+      offBtn.hidden = !buttons.includes("off");
+      testBtn.hidden = !buttons.includes("test");
+    };
+    const b64ToBytes = (s) => {
+      const raw = atob((s + "=".repeat((4 - (s.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+      return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+    };
+    const deviceLabel = () => {
+      const ua = navigator.userAgent;
+      const os = /Android/.test(ua) ? "Android" : isIOS ? "iPhone/iPad" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : "Device";
+      const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "browser";
+      return `${os} · ${br}${installed ? " (app)" : ""}`;
+    };
+
+    async function refresh() {
+      if (!supported) {
+        if (isIOS && !installed) {
+          return show("Notifications need the app on your home screen.", "In Safari tap Share → Add to Home Screen, open Uriel Owner from the home screen, sign in, then come back here. Needs iOS 16.4 or newer.", []);
+        }
+        return show("This browser cannot show notifications.", "Use Chrome on Android, or Safari on iPhone (iOS 16.4 or newer) with the page added to the home screen.", []);
+      }
+      if (Notification.permission === "denied") {
+        return show("Notifications are blocked for this site.", "Allow them in the phone's settings for this site or app (Settings → Notifications), then reload this page.", []);
+      }
+      const reg = await swReady;
+      const sub = reg && (await reg.pushManager.getSubscription());
+      if (sub) return show("On: this phone gets a notification for every new request.", "", ["test", "off"]);
+      show("Off on this phone.", isIOS && !installed ? "On iPhone, add this page to the home screen first (Share → Add to Home Screen)." : "", ["on"]);
+    }
+
+    onBtn.addEventListener("click", async () => {
+      setBusy(onBtn, true);
+      try {
+        if ((await Notification.requestPermission()) !== "granted") throw new Error("Notifications were not allowed.");
+        const reg = await swReady;
+        if (!reg) throw new Error("The notification service could not start. Reload the page and try again.");
+        const { publicKey } = await call("/api/admin/push/key", { method: "GET" });
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+        await call("/api/admin/push/subscribe", json("POST", { subscription: sub.toJSON(), label: deviceLabel() }));
+        return done("Notifications are on for this phone. Tap \"Send a test\" to check.");
+      } catch (err) {
+        notify("", err.message || "Could not turn notifications on.");
+      }
+      setBusy(onBtn, false);
+      refresh();
+    });
+
+    offBtn.addEventListener("click", async () => {
+      setBusy(offBtn, true);
+      try {
+        const reg = await swReady;
+        const sub = reg && (await reg.pushManager.getSubscription());
+        if (sub) {
+          await call("/api/admin/push/unsubscribe", json("POST", { endpoint: sub.endpoint }));
+          await sub.unsubscribe();
+        }
+        return done("Notifications are off for this phone.");
+      } catch (err) {
+        notify("", err.message || "Could not turn notifications off.");
+      }
+      setBusy(offBtn, false);
+      refresh();
+    });
+
+    testBtn.addEventListener("click", async () => {
+      setBusy(testBtn, true);
+      try {
+        const r = await call("/api/admin/push/test", { method: "POST" });
+        notify(`Test sent to ${r.sent} device${r.sent === 1 ? "" : "s"}. It should appear within a few seconds.`, "");
+      } catch (err) {
+        notify("", err.message || "The test could not be sent.");
+      }
+      setBusy(testBtn, false);
+    });
+
+    refresh();
+  }
 
   // ── Messages ───────────────────────────────────────────────────────────────
 
@@ -121,7 +252,13 @@
       notify("", "");
       try {
         await call(form.dataset.api, { method: form.dataset.method || "POST", body: new FormData(form) });
-        done(form.dataset.ok, form.dataset.after);
+        let message = form.dataset.ok;
+        if (form.hasAttribute("data-promo-form")) {
+          message = form.elements.enabled.checked
+            ? "Promotion saved. It now shows on the home page, just below the top section."
+            : "Promotion saved but hidden, because \"Show this promotion on the home page\" is not ticked.";
+        }
+        done(message, form.dataset.after);
       } catch (err) {
         notify("", err.message || "Something went wrong.");
         setBusy(button, false);
@@ -147,7 +284,7 @@
       const open = box.hidden;
       box.hidden = !open;
       edit.setAttribute("aria-expanded", open ? "true" : "false");
-      edit.textContent = open ? "Close" : "Edit";
+      edit.textContent = open ? "Close" : edit.dataset.label || "Edit";
       return;
     }
     const cancel = e.target.closest("[data-close-edit]");
@@ -156,7 +293,7 @@
       dash.querySelector(`[data-edit-box="${id}"]`).hidden = true;
       const b = dash.querySelector(`[data-edit="${id}"]`);
       b.setAttribute("aria-expanded", "false");
-      b.textContent = "Edit";
+      b.textContent = b.dataset.label || "Edit";
       return;
     }
     const make = e.target.closest("[data-make-journey]");
@@ -171,6 +308,21 @@
       call("/api/admin/logout", { method: "POST" }).finally(() => location.reload());
     }
   });
+
+  // Requests: show all, or only one status.
+  const reqFilters = [...dash.querySelectorAll("[data-req-filter]")];
+  reqFilters.forEach((btn) => btn.addEventListener("click", () => {
+    const want = btn.dataset.reqFilter;
+    reqFilters.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+    let shown = 0;
+    dash.querySelectorAll("[data-request]").forEach((card) => {
+      const on = want === "all" || card.dataset.status === want;
+      card.hidden = !on;
+      if (on) shown++;
+    });
+    const empty = dash.querySelector("[data-req-empty]");
+    if (empty) empty.hidden = shown > 0;
+  }));
 
   dash.querySelectorAll("[data-status-url]").forEach((select) => {
     select.addEventListener("change", () => act(() => call(select.dataset.statusUrl, json("PATCH", { status: select.value })), "Status updated."));
@@ -219,12 +371,12 @@
       } else media.append(el("div", "aspect-[4/3] w-full bg-ivory-200"));
       if (f.isNew.checked || f.festive.checked) {
         const badges = el("span", "pointer-events-none absolute left-3 top-3 flex gap-1.5");
-        if (f.isNew.checked) badges.append(el("span", "rounded-full bg-peacock-500 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-50", "New"));
+        if (f.isNew.checked) badges.append(el("span", "rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-950", "New"));
         if (f.festive.checked) badges.append(el("span", "rounded-full bg-ink-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-50", "Festive"));
         media.append(badges);
       }
       const body = el("div", "flex flex-1 flex-col p-6");
-      if (cat) body.append(el("span", "text-[11px] font-semibold uppercase tracking-[0.24em] text-peacock-600", cat.textContent));
+      if (cat) body.append(el("span", "text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-700", cat.textContent));
       body.append(el("h3", "mt-1.5 text-[21px]", f.title.value || "Design name"));
       if (f.description.value) body.append(el("p", "mt-2 text-[14.5px] text-ink-muted", f.description.value));
       const foot = el("div", "mt-auto pt-5");

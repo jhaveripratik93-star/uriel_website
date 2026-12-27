@@ -5,6 +5,7 @@ from flask import Blueprint, abort, redirect, render_template, request, send_fro
 
 from utils.defaults import REQUEST_TYPES
 from utils.images import UPLOAD_NAME
+from utils.media import media_type
 from utils.storage import UPLOAD_DIR, read_db
 
 bp = Blueprint("public", __name__)
@@ -96,6 +97,12 @@ def transformations():
     return render_template("transformations.html", db=db, journeys=[j for j in db["journeys"] if j.get("published")])
 
 
+@bp.route("/app")
+def owner_app():
+    # Short link to share with the owner: installs the owner app.
+    return redirect("/admin/install", code=302)
+
+
 @bp.route("/journeys")
 def journeys_redirect():
     # The page used to be called "Custom Journeys"; keep old links working.
@@ -119,10 +126,11 @@ def request_page():
 
 @bp.route("/api/uploads/<name>")
 def upload(name):
-    """Uploaded photos. Names are random UUIDs, so they cannot be guessed."""
+    """Uploaded photos and feedback clips. Names are random UUIDs, so they cannot be guessed.
+    Byte ranges are supported, so videos can be skipped forward without downloading them first."""
     if not UPLOAD_NAME.match(name):
         abort(404)
-    resp = send_from_directory(UPLOAD_DIR, name, max_age=31536000)
+    resp = send_from_directory(UPLOAD_DIR, name, max_age=31536000, mimetype=media_type(name) or None, conditional=True)
     resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return resp
 
@@ -133,10 +141,25 @@ def demo(name):
     return send_from_directory(os.path.join(STATIC_DIR, "demo"), name, max_age=86400)
 
 
-@bp.route("/icon.svg")
 @bp.route("/favicon.ico")
+def favicon():
+    """Browser-tab icon: the client's U mark on its sage background."""
+    return send_from_directory(STATIC_DIR, "favicon.ico", mimetype="image/x-icon", max_age=86400)
+
+
+@bp.route("/icon.svg")
 def icon():
-    return send_from_directory(STATIC_DIR, "icon.svg", mimetype="image/svg+xml", max_age=86400)
+    # Old address of the tab icon; now points to the logo icon.
+    return redirect("/static/img/icon-512.png", code=301)
+
+
+@bp.route("/sw.js")
+def service_worker():
+    """Background script of the owner app (static/js/sw.js). Served from the site root so it may
+    control /admin; never cached, so updates reach phones straight away."""
+    resp = send_from_directory(os.path.join(STATIC_DIR, "js"), "sw.js", mimetype="text/javascript", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 @bp.route("/health")

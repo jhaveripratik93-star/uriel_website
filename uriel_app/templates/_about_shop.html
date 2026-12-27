@@ -1,9 +1,9 @@
 {%- from "_macros.html" import icon -%}
-{#- Shown at the bottom of every public page: the About story (light), then the shop's information (dark). -#}
+{#- Shown at the bottom of every public page: the About story (light), then the shop's information (sage). -#}
 {%- set about = db.site.about -%}
 {%- set shop = db.site.shop -%}
 {%- set paras = about.text | paragraphs -%}
-{%- set link_cls = "no-underline transition hover:text-peacock-400" -%}
+{%- set link_cls = "no-underline transition hover:text-gold-800" -%}
 <section id="about" aria-labelledby="about-title" class="alt block-pad scroll-mt-[76px]">
   <div data-reveal class="wrap grid items-center gap-12 {{ 'lg:grid-cols-[1fr_1.15fr] lg:gap-[72px]' if about.image else 'text-center' }}">
     <div>
@@ -24,7 +24,7 @@
   </div>
 </section>
 
-<section id="shop" aria-labelledby="shop-title" class="dark on-dark block-pad scroll-mt-[76px]">
+<section id="shop" aria-labelledby="shop-title" class="sage-band on-sage block-pad scroll-mt-[76px]">
   <div data-reveal class="wrap grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
     <div>
       <span class="eyebrow">Visit the boutique</span>
@@ -37,8 +37,8 @@
       <div class="flex items-start gap-3.5">
         {{ ico }}
         <div>
-          <small class="block text-[11px] font-semibold uppercase tracking-[0.22em] text-peacock-400">{{ label }}</small>
-          <div class="mt-0.5 text-[17px] text-ivory-50">{{ caller() }}</div>
+          <small class="block text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-800">{{ label }}</small>
+          <div class="mt-0.5 text-[17px] text-ink-950">{{ caller() }}</div>
         </div>
       </div>
       {% endmacro %}
@@ -70,7 +70,7 @@
         {% endcall %}
       {% endif %}
       {% if not (shop.phone or shop.whatsapp or shop.email or shop.address or shop.hours) %}
-      <p class="text-ivory-200/70">Shop details are coming soon.</p>
+      <p class="text-ink-900">Shop details are coming soon.</p>
       {% endif %}
     </div>
   </div>

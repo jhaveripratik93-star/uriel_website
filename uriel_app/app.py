@@ -3,6 +3,7 @@
 Run locally:   python run_dev.py            (http://127.0.0.1:5000)
 Production:    gunicorn -c gunicorn.conf.py app:app
 """
+import hashlib
 import os
 import re
 from datetime import datetime, timedelta
@@ -19,6 +20,7 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 from routes import admin, api, public  # noqa: E402  (needs the environment loaded first)
 from utils.defaults import TYPE_BY_SLUG  # noqa: E402
+from utils.media import media_type  # noqa: E402
 from utils.storage import read_db  # noqa: E402
 
 csrf = CSRFProtect()
@@ -33,6 +35,7 @@ CSP = "; ".join(
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
+        "media-src 'self' blob:",
         "font-src 'self'",
         "connect-src 'self'",
         "object-src 'none'",
@@ -66,6 +69,10 @@ def create_app():
         SEND_FILE_MAX_AGE_DEFAULT=timedelta(days=30),
     )
 
+    # The ?v= tag on CSS/JS links: a short fingerprint of the files, so browsers fetch fresh copies
+    # after every update instead of reusing an old (or broken) saved copy.
+    app.config["ASSET_VERSION"] = asset_version(app.static_folder)
+
     # Behind nginx: trust one proxy for the client IP and http/https.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     csrf.init_app(app)
@@ -89,6 +96,17 @@ def create_app():
         return resp
 
     return app
+
+
+def asset_version(static_folder):
+    digest = hashlib.sha256()
+    for name in ("css/site.css", "js/site.js", "js/admin.js", "js/early.js"):
+        try:
+            with open(os.path.join(static_folder, name), "rb") as fh:
+                digest.update(fh.read())
+        except FileNotFoundError:
+            pass
+    return digest.hexdigest()[:10]
 
 
 def register_template_helpers(app):
@@ -123,6 +141,21 @@ def register_template_helpers(app):
     def enquire_url(item):
         t = TYPE_BY_SLUG.get(item.get("category"), "Other")
         return f"/request?type={quote(t)}&item={quote(item.get('title', ''))}"
+
+    @app.template_global()
+    def whatsapp_url(phone, text=""):
+        """wa.me link for a customer's number. Indian numbers without a country code get +91:
+        '98765 43210' and '098765 43210' -> 919876543210. Returns '' if the number is too short."""
+        d = re.sub(r"\D", "", str(phone or ""))
+        if len(d) == 11 and d.startswith("0"):
+            d = d[1:]
+        if len(d) == 10:
+            d = "91" + d
+        if len(d) < 11:
+            return ""
+        return f"https://wa.me/{d}" + (f"?text={quote(text)}" if text else "")
+
+    app.add_template_global(media_type)
 
     @app.template_global()
     def plural(n, word):

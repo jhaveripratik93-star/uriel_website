@@ -17,6 +17,8 @@ from utils.auth import (
 )
 from utils.defaults import REQUEST_STATUSES, REQUEST_TYPES
 from utils.images import ImageError, delete_uploads, save_images
+from utils.media import save_media
+from utils.push import notify_owner, public_key, request_payload, send_to_all
 from utils.storage import new_id, now_iso, read_db, update_db
 from utils.validate import clip, clip_lines, safe_https, safe_link, slugify
 
@@ -78,6 +80,7 @@ def create_request():
         "images": images,
     }
     update_db(lambda db: db["requests"].insert(0, entry))
+    notify_owner(request_payload(entry))  # phone notification to the owner, sent in the background
     return ok()
 
 
@@ -365,13 +368,105 @@ def delete_journey(jid):
         j = db["journeys"].pop(i)
         # Don't delete request images still owned by the original request.
         owned = {u for r in db["requests"] for u in r.get("images", [])}
-        return [u for u in j.get("requestImages", []) if u not in owned] + j.get("customImages", []) + j.get("finalImages", [])
+        clips = [j.get("feedbackAudio", ""), j.get("feedbackVideo", "")]
+        return [u for u in j.get("requestImages", []) if u not in owned] + j.get("customImages", []) + j.get("finalImages", []) + clips
 
     images = update_db(mutate)
     if images is None:
         return fail("Not found", 404)
     delete_uploads(images)
     return ok()
+
+
+@bp.post("/admin/journeys/<jid>/feedback")
+@admin_required_json
+def save_feedback(jid):
+    """Step 04 of a transformation: the customer's own words, as text, a voice clip and/or a video."""
+    text = form("feedbackText", 1500)
+    author = form("feedbackAuthor", 80)
+    added = []
+    try:
+        audio = save_media(request.files.get("feedbackAudio"), "audio")
+        if audio:
+            added.append(audio)
+        video = save_media(request.files.get("feedbackVideo"), "video")
+        if video:
+            added.append(video)
+    except ImageError as e:
+        delete_uploads(added)
+        return fail(str(e))
+    old = []
+
+    def mutate(db):
+        j = next((x for x in db["journeys"] if x["id"] == jid), None)
+        if not j:
+            return "Transformation not found."
+        for key, new, remove in (("feedbackAudio", audio, checked("removeAudio")), ("feedbackVideo", video, checked("removeVideo"))):
+            if (new or remove) and j.get(key):
+                old.append(j[key])
+            j[key] = new or ("" if remove else j.get(key, ""))
+        j["feedbackText"] = text
+        j["feedbackAuthor"] = author
+        return ""
+
+    error = update_db(mutate)
+    if error:
+        delete_uploads(added)
+        return fail(error, 404)
+    delete_uploads(old)
+    return ok()
+
+
+# ── Phone notifications for the owner ──────────────────────────────────────────
+
+@bp.get("/admin/push/key")
+@admin_required_json
+def push_key():
+    return jsonify(publicKey=public_key())
+
+
+@bp.post("/admin/push/subscribe")
+@admin_required_json
+def push_subscribe():
+    data = request.get_json(silent=True) or {}
+    sub = data.get("subscription") or {}
+    endpoint = str(sub.get("endpoint", ""))
+    keys = sub.get("keys") or {}
+    if not endpoint.startswith("https://") or len(endpoint) > 1000 or not keys.get("p256dh") or not keys.get("auth"):
+        return fail("This browser did not give a valid notification address.")
+    entry = {
+        "endpoint": endpoint,
+        "keys": {"p256dh": clip(keys["p256dh"], 200), "auth": clip(keys["auth"], 100)},
+        "label": clip(data.get("label"), 80) or "Phone",
+        "createdAt": now_iso(),
+    }
+
+    def mutate(db):
+        subs = [s for s in db["pushSubscriptions"] if s["endpoint"] != endpoint]
+        if len(subs) >= 10:
+            return "At most 10 devices can receive notifications. Turn one off first."
+        db["pushSubscriptions"] = subs + [entry]
+        return ""
+
+    error = update_db(mutate)
+    return fail(error) if error else ok()
+
+
+@bp.post("/admin/push/unsubscribe")
+@admin_required_json
+def push_unsubscribe():
+    endpoint = str((request.get_json(silent=True) or {}).get("endpoint", ""))
+    update_db(lambda db: db.__setitem__("pushSubscriptions", [s for s in db["pushSubscriptions"] if s["endpoint"] != endpoint]))
+    return ok()
+
+
+@bp.post("/admin/push/test")
+@admin_required_json
+def push_test():
+    sent, removed = send_to_all({"title": "Uriel notifications are on", "body": "You will get a message like this for every new design request.", "url": "/admin#requests", "tag": "test"})
+    if not sent:
+        return fail("No device received it. Turn notifications on again on this phone.")
+    return ok(sent=sent)
 
 
 # ── Requests ───────────────────────────────────────────────────────────────────

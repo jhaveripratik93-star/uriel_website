@@ -44,3 +44,6 @@ else
   exit 1
 fi
 nginx -t && systemctl reload nginx
+
+echo "==> Checking nginx can serve the CSS, JavaScript and fonts"
+bash deploy/fix_static.sh

@@ -1,10 +1,10 @@
 {%- from "_macros.html" import logo -%}
-{%- set h4 = "mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-peacock-400" -%}
-{%- set a = "no-underline transition hover:text-peacock-400" -%}
-<footer class="bg-ink-950 text-ivory-200/80">
+{%- set h4 = "mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-800" -%}
+{%- set a = "no-underline transition hover:text-gold-800" -%}
+<footer class="border-t border-gold-500/40 bg-ivory-200 text-ink-900">
   <div class="wrap grid gap-12 pb-14 pt-[72px] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
     <div class="sm:col-span-2 lg:col-span-1">
-      {{ logo() }}
+      {{ logo(light=false) }}
       <p class="mt-4 max-w-[320px] text-sm">Bespoke diamond jewellery. Share your idea, and Vinay designs it, refines it with you, and crafts it by hand.</p>
       {% if db.site.shop.instagram %}
       <a href="https://instagram.com/{{ db.site.shop.instagram }}" target="_blank" rel="noreferrer" class="mt-5 inline-block text-sm {{ a }}">Instagram @{{ db.site.shop.instagram }}</a>
@@ -25,7 +25,7 @@
       </ul>
     </div>
   </div>
-  <div class="border-t border-peacock-400/15 px-6 py-5 text-center text-[11px] uppercase tracking-[0.2em] text-peacock-300/70">
+  <div class="border-t border-ink-800/15 px-6 py-5 text-center text-[11px] uppercase tracking-[0.2em] text-ink-900">
     © {{ year }} Uriel Diamonds by Vinay Jewellers · <a href="/admin" class="{{ a }}">Owner login</a>
   </div>
 </footer>

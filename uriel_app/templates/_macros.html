@@ -2,29 +2,22 @@
 
 {# Text logo until the client supplies the real logo file. A small diamond mark sits beside the name. #}
 {% macro logo(light=true) -%}
-<a href="/" aria-label="Uriel Diamonds by Vinay Jewellers - home" class="flex items-center gap-3 no-underline">
-  <svg viewBox="0 0 32 32" class="h-8 w-8 shrink-0" aria-hidden="true">
-    <path d="M16 3 28 13 16 29 4 13Z" fill="none" stroke="#4dbdae" stroke-width="1.5" stroke-linejoin="round" />
-    <path d="M4 13h24M11 13l5-10 5 10-5 16Z" fill="none" stroke="#4dbdae" stroke-width="1" stroke-linejoin="round" opacity=".7" />
-  </svg>
-  <span class="leading-none">
-    <span class="block font-serif text-[22px] font-medium tracking-[0.22em] {{ 'text-ivory-50' if light else 'text-ink-900' }}">URIEL</span>
-    <span class="mt-1 hidden whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.3em] sm:block {{ 'text-peacock-400' if light else 'text-peacock-600' }}">Diamonds · Vinay Jewellers</span>
-  </span>
+<a href="/" aria-label="Uriel by Vinay Jewellers - home" class="flex shrink-0 items-center no-underline">
+  <img src="{{ url_for('static', filename='img/logo-header-light.png' if light else 'img/logo-header.png') }}" alt="Uriel by Vinay Jewellers" width="314" height="128" class="h-[46px] w-auto sm:h-[50px]">
 </a>
 {%- endmacro %}
 
-{# items: [(label, href or none)]. The last item is the current page. dark: on top of a dark hero. #}
+{# items: [(label, href or none)]. The last item is the current page. dark: kept for old calls; the bar looks the same everywhere. #}
 {% macro breadcrumb(items, dark=false) -%}
-<nav aria-label="Breadcrumb" class="{{ 'border-y border-white/[.06] bg-ink-900' if dark else 'border-b border-line bg-ivory-50' }}">
-  <ol class="wrap flex flex-wrap items-center gap-x-2.5 gap-y-1 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] {{ 'text-ivory-200/60' if dark else 'text-ink-muted' }}">
+<nav aria-label="Breadcrumb" class="border-b border-line bg-ivory-50">
+  <ol class="wrap flex flex-wrap items-center gap-x-2.5 gap-y-1 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted">
     {% for label, href in items %}
     <li class="flex items-center gap-2.5">
       {% if loop.last %}
-      <span aria-current="page" class="{{ 'text-ivory-50' if dark else 'text-ink' }}">{{ label }}</span>
+      <span aria-current="page" class="font-semibold text-ink-900">{{ label }}</span>
       {% else %}
-      <a href="{{ href }}" class="no-underline transition {{ 'hover:text-peacock-400' if dark else 'hover:text-peacock-600' }}">{{ label }}</a>
-      <span aria-hidden="true" class="{{ 'text-peacock-400' if dark else 'text-peacock-600' }}">/</span>
+      <a href="{{ href }}" class="no-underline transition hover:text-gold-800">{{ label }}</a>
+      <span aria-hidden="true" class="text-gold-600">/</span>
       {% endif %}
     </li>
     {% endfor %}
@@ -32,13 +25,13 @@
 </nav>
 {%- endmacro %}
 
-{# Dark page header for inner pages. title is HTML (it may contain <em>). caller() adds extra content. #}
+{# Ivory page header for inner pages. title is HTML (it may contain <em>). caller() adds extra content. #}
 {% macro page_hero(crumbs, eyebrow, title, intro='', image='') -%}
 {{ breadcrumb(crumbs, dark=true) }}
-<section class="hero-bg on-dark relative isolate overflow-hidden">
+<section class="hero-bg relative isolate overflow-hidden">
   {% if image %}
-  <img src="{{ image }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-30">
-  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-ink-900/40 via-ink-900/70 to-ink-950" aria-hidden="true"></div>
+  <img src="{{ image }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-20">
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-ivory-100/50 via-ivory-100/85 to-ivory-100" aria-hidden="true"></div>
   {% endif %}
   <div class="wrap pb-20 pt-14 text-center sm:pb-24 sm:pt-20">
     {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
@@ -76,7 +69,7 @@
   <span aria-hidden="true" class="pointer-events-none absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center bg-ivory-50/90 text-sm text-ink opacity-0 backdrop-blur transition duration-300 group-hover/view:opacity-100 group-focus-visible/view:opacity-100">⤢</span>
   {% if is_new or festive %}
   <span class="pointer-events-none absolute left-3 top-3 flex gap-1.5">
-    {% if is_new %}<span class="rounded-full bg-peacock-500 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-50">New</span>{% endif %}
+    {% if is_new %}<span class="rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-950">New</span>{% endif %}
     {% if festive %}<span class="rounded-full bg-ink-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-50">Festive</span>{% endif %}
   </span>
   {% endif %}
@@ -89,7 +82,7 @@
 
 {# One piece of jewellery as a card: photo (click for the viewer), name, the owner's text, an enquiry link. #}
 {% macro item_card(item, category_name='', show_category=true) -%}
-<article class="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+<article class="card card-hover group flex h-full flex-col">
   {% if item.images %}
   {{ viewable(item.images, item.title, item.description, item.spin, hover_alt=true, is_new=item.isNew, festive=item.festive,
               img_class='aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]') }}
@@ -97,7 +90,7 @@
   <div class="aspect-[4/3] w-full bg-ivory-200"></div>
   {% endif %}
   <div class="flex flex-1 flex-col p-6">
-    {% if show_category and category_name %}<span class="text-[11px] font-semibold uppercase tracking-[0.24em] text-peacock-600">{{ category_name }}</span>{% endif %}
+    {% if show_category and category_name %}<span class="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-700">{{ category_name }}</span>{% endif %}
     <h3 class="mt-1.5 text-[21px]">{{ item.title or 'Design name' }}</h3>
     {% if item.description %}<p class="mt-2 text-[14.5px] text-ink-muted">{{ item.description }}</p>{% endif %}
     <div class="mt-auto pt-5">
@@ -110,13 +103,13 @@
 {# One photo in a framed "shot" (click for the viewer), with small thumbnails when there are several. #}
 {% macro image_switcher(images, label, highlight=false) -%}
 <div class="group" data-switcher>
-  {{ viewable(images, label, class='shot' ~ (' !border-peacock-500' if highlight else ''),
+  {{ viewable(images, label, class='shot' ~ (' !border-gold-500' if highlight else ''),
               img_class='aspect-[4/3] w-full animate-fade-in object-cover transition duration-700 group-hover:scale-[1.03]') }}
   {% if images|length > 1 %}
   <div class="mt-3 flex gap-2" role="group" aria-label="{{ label }} photos">
     {% for src in images %}
     <button type="button" data-switch-to="{{ loop.index0 }}" aria-label="Show photo {{ loop.index }}" aria-current="{{ 'true' if loop.first else 'false' }}"
-      class="h-12 w-12 overflow-hidden rounded border transition aria-[current=true]:border-peacock-500 aria-[current=true]:opacity-100 aria-[current=false]:border-line aria-[current=false]:opacity-60 hover:opacity-100">
+      class="h-12 w-12 overflow-hidden rounded border transition aria-[current=true]:border-gold-500 aria-[current=true]:opacity-100 aria-[current=false]:border-line aria-[current=false]:opacity-60 hover:opacity-100">
       <img src="{{ src }}" alt="" loading="lazy" class="h-full w-full object-cover">
     </button>
     {% endfor %}
@@ -127,9 +120,9 @@
 
 {# One step: a top line, a large serif number, a title, then the photo and text. #}
 {% macro journey_step(num, title, images, text, final=false) -%}
-<li class="border-t pt-7 {{ 'border-peacock-500' if final else 'border-line' }}">
+<li class="border-t pt-7 {{ 'border-gold-500' if final else 'border-line' }}">
   <div class="flex items-baseline gap-4">
-    <span class="font-serif text-[48px] font-normal leading-none {{ 'text-peacock-500' if final else 'text-peacock-500/45' }}" aria-hidden="true">{{ num }}</span>
+    <span class="font-serif text-[48px] font-normal leading-none {{ 'text-gold-500' if final else 'text-gold-500/45' }}" aria-hidden="true">{{ num }}</span>
     <h4 class="font-serif text-[21px] font-medium text-ink">{{ title }}</h4>
   </div>
   <div class="mt-5">
@@ -143,26 +136,65 @@
 </li>
 {%- endmacro %}
 
-{# The transformation: what the client asked for, how Vinay customised it, and the finished piece. #}
+{# Step 04: the customer's own words - a quote, a voice note and/or a video. #}
+{% macro feedback_step(j) -%}
+<li class="border-t border-gold-500 pt-7">
+  <div class="flex items-baseline gap-4">
+    <span class="font-serif text-[48px] font-normal leading-none text-gold-500" aria-hidden="true">04</span>
+    <h4 class="font-serif text-[21px] font-medium text-ink">The customer's words</h4>
+  </div>
+  <div class="mt-5 space-y-4">
+    {% if j.feedbackVideo %}
+    <video controls playsinline preload="metadata" class="shot aspect-[4/3] w-full bg-ink-950 object-contain" aria-label="Video from {{ j.feedbackAuthor or 'the customer' }}">
+      <source src="{{ j.feedbackVideo }}" type="{{ media_type(j.feedbackVideo) }}">
+      <a href="{{ j.feedbackVideo }}">Watch the video</a>
+    </video>
+    {% endif %}
+    {% if j.feedbackText %}
+    <figure class="rounded-lg border border-line bg-ivory-50 px-5 py-4 shadow-card">
+      <span class="block font-serif text-[40px] leading-[0.6] text-gold-500" aria-hidden="true">&ldquo;</span>
+      <blockquote class="mt-1 whitespace-pre-line font-serif text-[17px] italic leading-relaxed text-ink-900">{{ j.feedbackText }}</blockquote>
+      {% if j.feedbackAuthor %}<figcaption class="mt-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800">{{ j.feedbackAuthor }}</figcaption>{% endif %}
+    </figure>
+    {% elif j.feedbackAuthor %}
+    <p class="text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800">{{ j.feedbackAuthor }}</p>
+    {% endif %}
+    {% if j.feedbackAudio %}
+    <div class="rounded-lg border border-line bg-ivory-50 px-4 py-3">
+      <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">Voice note</p>
+      <audio controls preload="metadata" class="w-full" aria-label="Voice note from {{ j.feedbackAuthor or 'the customer' }}">
+        <source src="{{ j.feedbackAudio }}" type="{{ media_type(j.feedbackAudio) }}">
+        <a href="{{ j.feedbackAudio }}">Listen to the voice note</a>
+      </audio>
+    </div>
+    {% endif %}
+  </div>
+</li>
+{%- endmacro %}
+
+{# The transformation: what the client asked for, how Vinay customised it, the finished piece,
+   and (when the owner has added it) what the customer said. #}
 {% macro journey_card(j) -%}
 <article>
   <header class="text-center">
     <span class="eyebrow">{{ j.category }}</span>
     <h3 class="mt-3 text-[30px] sm:text-[34px]">{{ j.title }}</h3>
   </header>
-  <ol class="mt-12 grid list-none gap-10 md:grid-cols-3">
+  {%- set has_feedback = j.feedbackText or j.feedbackAudio or j.feedbackVideo -%}
+  <ol class="mt-12 grid list-none gap-10 {{ 'md:grid-cols-2 xl:grid-cols-4 xl:gap-8' if has_feedback else 'md:grid-cols-3' }}">
     {{ journey_step("01", "The request", j.requestImages, j.requestText) }}
     {{ journey_step("02", "Vinay's customisation", j.customImages, j.customNote) }}
-    {{ journey_step("03", "The final piece", j.finalImages, j.finalNote, final=true) }}
+    {{ journey_step("03", "The final piece", j.finalImages, j.finalNote, final=not has_feedback) }}
+    {% if has_feedback %}{{ feedback_step(j) }}{% endif %}
   </ol>
 </article>
 {%- endmacro %}
 
 {# Category cards in a 1px-line grid. large: two per row with taller photos (Collections page). #}
 {% macro category_tiles(cards, large=false) -%}
-<ul class="grid list-none gap-px overflow-hidden rounded-md border border-line bg-line {{ 'sm:grid-cols-2' if large else 'sm:grid-cols-2 lg:grid-cols-4' }}">
+<ul class="grid list-none gap-6 {{ 'sm:grid-cols-2' if large else 'sm:grid-cols-2 lg:grid-cols-4' }}">
   {% for c in cards %}
-  <li class="bg-ivory-50 transition-colors duration-200 hover:bg-white">
+  <li class="card card-hover">
     <a href="/collections/{{ c.slug }}" class="group flex h-full flex-col no-underline">
       <div class="overflow-hidden">
         {% if c.cover %}
@@ -218,7 +250,7 @@
     </div>
     {% endfor %}
   </div>
-  {%- set arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ivory-50/95 text-lg text-ink shadow-card backdrop-blur transition hover:border-peacock-500 hover:bg-peacock-500 hover:text-ivory-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-peacock-500 data-[on]:flex" -%}
+  {%- set arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ivory-50/95 text-lg text-ink shadow-card backdrop-blur transition hover:border-gold-500 hover:bg-gold-500 hover:text-ivory-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 data-[on]:flex" -%}
   <button type="button" data-prev aria-label="Previous" class="{{ arrow }} -left-2 sm:-left-5">←</button>
   <button type="button" data-next aria-label="Next" class="{{ arrow }} -right-2 sm:-right-5">→</button>
   <div data-dots class="mt-10 hidden justify-center gap-2 data-[on]:flex" role="group" aria-label="{{ label }} pages"></div>
@@ -227,5 +259,5 @@
 
 {# Line icon for the shop information rows. #}
 {% macro icon(d='', body='') -%}
-<svg viewBox="0 0 24 24" class="ico mt-0.5 h-[22px] w-[22px] shrink-0 stroke-peacock-400" aria-hidden="true">{% if d %}<path d="{{ d }}" />{% else %}{{ body | safe }}{% endif %}</svg>
+<span class="icon-tile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ico h-5 w-5 stroke-current" aria-hidden="true">{% if d %}<path d="{{ d }}" />{% else %}{{ body | safe }}{% endif %}</svg></span>
 {%- endmacro %}

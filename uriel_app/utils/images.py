@@ -20,7 +20,8 @@ REFERENCE_MAX = 2000
 MAX_BYTES = 8 * 1024 * 1024
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
-UPLOAD_NAME = re.compile(r"^[a-f0-9-]+\.(jpg|png|webp)$")
+# Photos, plus the customer-feedback audio/video clips saved by utils/media.py.
+UPLOAD_NAME = re.compile(r"^[a-f0-9-]+\.(jpg|png|webp|mp3|m4a|ogg|wav|weba|mp4|mov|webm)$")
 
 # Refuse absurdly large pictures (decompression bombs) before decoding them.
 Image.MAX_IMAGE_PIXELS = 60_000_000

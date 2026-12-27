@@ -36,10 +36,10 @@
 
   // ── Photo viewer ───────────────────────────────────────────────────────────
 
-  const ROUND_BTN = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xl backdrop-blur hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-peacock-400";
-  const SIDE_BTN = "absolute top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-2xl backdrop-blur hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-peacock-400";
-  const TOOL_BTN = "flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-lg text-white backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-peacock-400 disabled:opacity-30 border-white/25 bg-white/10 hover:bg-white/25";
-  const TOOL_ON = "border-peacock-400 bg-peacock-500/40";
+  const ROUND_BTN = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xl backdrop-blur hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400";
+  const SIDE_BTN = "absolute top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-2xl backdrop-blur hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400";
+  const TOOL_BTN = "flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-lg text-white backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 disabled:opacity-30 border-white/25 bg-white/10 hover:bg-white/25";
+  const TOOL_ON = "border-gold-400 bg-gold-500/40";
 
   function openViewer(trigger) {
     let images;
@@ -92,7 +92,7 @@
     if (!isSpin && images.length > 1) {
       const row = el("div", "flex max-w-full gap-2 overflow-x-auto", { role: "group", "aria-label": "Photos" });
       images.forEach((src, n) => {
-        const b = el("button", "h-14 w-14 shrink-0 overflow-hidden border-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-peacock-400", { type: "button", "aria-label": `Show photo ${n + 1}` });
+        const b = el("button", "h-14 w-14 shrink-0 overflow-hidden border-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400", { type: "button", "aria-label": `Show photo ${n + 1}` });
         b.append(el("img", "h-full w-full object-cover", { src, alt: "" }));
         b.addEventListener("click", () => { s.index = n; resetView(); render(); });
         thumbs.push(b);
@@ -158,7 +158,7 @@
       thumbs.forEach((b, k) => {
         const on = k === s.index;
         b.setAttribute("aria-current", on ? "true" : "false");
-        b.classList.toggle("border-peacock-400", on);
+        b.classList.toggle("border-gold-400", on);
         b.classList.toggle("border-transparent", !on);
         b.classList.toggle("opacity-60", !on);
       });
@@ -315,19 +315,20 @@
       photo.replaceChildren(viewerButton(it, imgClass));
       restartAnimation(frame, "animate-fade-in");
       q("[data-sc-cat]").textContent = it.categoryName || "New design";
-      q("[data-sc-count]").textContent = `${pad(i + 1)} / ${pad(n)}`;
+      const count = q("[data-sc-count]");
+      if (count) count.textContent = `${pad(i + 1)} / ${pad(n)}`;
       q("[data-sc-title]").textContent = it.title;
       const desc = q("[data-sc-desc]");
       desc.textContent = it.description || "";
       desc.hidden = !it.description;
       q("[data-sc-link]").href = it.enquire;
       if (thumbs) {
-        thumbs.replaceChildren();
-        for (let s = 1; s <= Math.min(4, n - 1); s++) {
-          const at = (i + s) % n, t = items[at];
-          const b = el("button", "group/th overflow-hidden rounded-md border border-ivory-200/15 transition hover:border-peacock-400", { type: "button", "data-at": at, "aria-label": `Show ${t.title}` });
-          b.append(el("img", "aspect-square w-full object-cover opacity-75 transition duration-500 group-hover/th:scale-105 group-hover/th:opacity-100", { src: t.images[0], alt: "", loading: "lazy" }));
-          thumbs.append(b);
+        // Highlight the current piece in the strip and keep it in view (without scrolling the page).
+        [...thumbs.children].forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+        const cur = thumbs.children[i];
+        if (cur) {
+          const left = cur.offsetLeft - (thumbs.clientWidth - cur.offsetWidth) / 2;
+          thumbs.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
         }
       }
       schedule();
@@ -397,7 +398,7 @@
       [...dots.children].forEach((d, k) => {
         const on = k === page;
         d.setAttribute("aria-current", on ? "true" : "false");
-        d.className = "h-2 rounded-full transition-all duration-300 " + (on ? "w-8 bg-peacock-500" : "w-2 bg-ink/20 hover:bg-ink/40");
+        d.className = "h-2 rounded-full transition-all duration-300 " + (on ? "w-8 bg-gold-500" : "w-2 bg-ink/20 hover:bg-ink/40");
       });
       restart();
     }

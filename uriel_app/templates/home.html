@@ -1,105 +1,99 @@
 {% extends "base.html" %}
-{% from "_macros.html" import breadcrumb, section_heading, journey_card, carousel, category_tiles, promo_banner, viewable %}
+{% from "_macros.html" import section_heading, journey_card, carousel, category_tiles, promo_banner, viewable %}
 {% block content %}
 {%- set home = db.site.home -%}
 {%- set names = {} -%}
 {%- for c in db.categories %}{% set _ = names.update({c.slug: c.name}) %}{% endfor -%}
 
-{{ breadcrumb([("Home", none)], dark=true) }}
-
-{# Dark radial hero: the owner's information on the left, newly designed pieces on the right. #}
-<section class="hero-bg on-dark overflow-hidden">
-  <div class="wrap grid items-center gap-14 pb-24 pt-16 sm:pt-20 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pb-28">
+{# White hero (no breadcrumb on the home page): the owner's information on the left, a smaller
+   "newly designed" card on the right. #}
+<section class="overflow-hidden border-b border-line bg-white">
+  <div class="wrap grid items-center gap-10 py-12 md:grid-cols-[1.25fr_0.75fr] md:gap-10 lg:gap-16 lg:py-14">
     <div class="animate-fade-up">
-      {% if home.eyebrow %}<span class="eyebrow">{{ home.eyebrow }}</span>{% endif %}
+      {% if home.eyebrow %}<span class="eyebrow text-gold-700">{{ home.eyebrow }}</span>{% endif %}
       {%- set first, rest = split_headline(home.headline) -%}
       <h1 class="h1 mt-5">{% if rest %}{{ first }}, <em>{{ rest }}</em>{% else %}{{ home.headline }}{% endif %}</h1>
       {% if home.text %}<p class="lead">{{ home.text }}</p>{% endif %}
 
       <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
-        {% if home.ctaLabel and home.ctaLink %}<a href="{{ home.ctaLink }}" class="btn-peacock">{{ home.ctaLabel }}</a>{% endif %}
-        <a href="/transformations" class="btn-line text-ivory-100">See transformations</a>
+        {% if home.ctaLabel and home.ctaLink %}<a href="{{ home.ctaLink }}" class="btn-gold-main">{{ home.ctaLabel }}</a>{% endif %}
+        <a href="/transformations" class="btn-line text-ink-900">See transformations</a>
       </div>
 
       {% if home.updates %}
-      <div class="mt-12 max-w-[480px] rounded-md border border-peacock-400/30 bg-ink-950/50">
-        <p class="flex items-center gap-2.5 border-b border-peacock-400/20 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-peacock-400">
-          <span class="h-1.5 w-1.5 rounded-full bg-peacock-400" aria-hidden="true"></span>
+      <div class="mt-12 max-w-[480px] rounded-md border border-line bg-ivory-50 shadow-card">
+        <p class="flex items-center gap-2.5 border-b border-line px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-800">
+          <span class="h-1.5 w-1.5 rounded-full bg-gold-600" aria-hidden="true"></span>
           Latest from the atelier
         </p>
         {# Scrolls slowly by itself; pauses on hover or focus (static/js/site.js). #}
         <div data-autoscroll tabindex="0" role="region" aria-label="Latest updates"
           class="no-scrollbar h-[128px] overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-700">
-          <ul class="divide-y divide-white/[.06] px-5 py-2">
-            {% for u in home.updates %}<li class="py-3 text-[14.5px] leading-relaxed text-ivory-200/85">{{ u }}</li>{% endfor %}
+          <ul class="divide-y divide-line px-5 py-2">
+            {% for u in home.updates %}<li class="py-3 text-[14.5px] leading-relaxed text-ink-900">{{ u }}</li>{% endfor %}
           </ul>
         </div>
       </div>
       {% endif %}
     </div>
 
-    <div class="min-w-0 animate-fade-up [animation-delay:150ms]">
-      <div class="mb-4 flex items-baseline justify-between">
+    <div class="mx-auto w-full min-w-0 max-w-[360px] animate-fade-up [animation-delay:150ms] md:mr-0">
+      <div class="mb-3 flex items-baseline justify-between">
         <span class="eyebrow">Newly designed</span>
-        <a href="/arrivals" class="link-arrow">View all</a>
+        <a href="/arrivals" class="link-arrow whitespace-nowrap">View all</a>
       </div>
       {% if showcase %}
         {%- set first_item = showcase[0] -%}
         {%- set n = showcase|length -%}
         {%- set data = [] -%}
         {%- for it in showcase %}{% set _ = data.append({"id": it.id, "title": it.title, "description": it.description or "", "images": it.images, "spin": it.spin or false, "categoryName": names.get(it.category, "New design"), "enquire": enquire_url(it)}) %}{% endfor -%}
-        {# "New designs" showcase: one framed photo at a time, a label card, a progress line, and the next pieces. #}
+        {#
+          "New designs" showcase: one product card (photo on top, the piece's details below, inside the
+          same card), then one strip with every new piece, the current one highlighted, arrows at the ends.
+        #}
         <div data-showcase data-items='{{ data | tojson }}' data-interval="6000" role="region" aria-roledescription="carousel" aria-label="New designs">
-          <div class="relative overflow-hidden rounded-[28px] border border-peacock-400/50 bg-ink-950 p-3 shadow-glow">
-            <div data-sc-frame class="relative animate-fade-in overflow-hidden rounded-[18px]">
+          <article class="on-light overflow-hidden rounded-[22px] border border-line bg-ivory-50 shadow-lift">
+            <div data-sc-frame class="relative animate-fade-in">
               <div data-sc-photo>
                 {{ viewable(first_item.images, first_item.title, first_item.description, first_item.spin,
                             img_class='aspect-[4/3] w-full object-cover transition duration-700 group-hover/view:scale-[1.03]') }}
               </div>
+              <span class="pointer-events-none absolute left-3 top-3 rounded-full bg-gold-400 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-950 backdrop-blur">
+                New design{% if n > 1 %} · <span data-sc-count>01 / {{ n | pad2 }}</span>{% endif %}
+              </span>
+              <span class="pointer-events-none absolute bottom-4 left-4 hidden rounded-full bg-ivory-50/90 px-3 py-1.5 text-[11px] text-ink-900 backdrop-blur sm:inline" aria-hidden="true">Tap to zoom &amp; rotate</span>
               {% if n > 1 %}
-              <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/25">
-                <span data-sc-progress class="block h-full origin-left scale-x-0 bg-peacock-400"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/40">
+                <span data-sc-progress class="block h-full origin-left scale-x-0 bg-gold-500"></span>
               </span>
               {% endif %}
             </div>
-            <div class="float-card pointer-events-none absolute left-7 top-7 hidden w-[210px] sm:block" aria-hidden="true">
-              <small>Tap the photo</small>
-              <strong class="mt-1.5 block font-serif text-[19px] font-medium leading-tight">See it up close</strong>
-              <span class="mt-0.5 block text-[13px] opacity-80">Zoom, tilt and rotate</span>
+            <div class="px-5 pb-5 pt-4" aria-live="polite">
+              <p data-sc-cat class="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-700">{{ names.get(first_item.category, "New design") }}</p>
+              <h3 data-sc-title class="mt-1 text-[22px] text-ink-900">{{ first_item.title }}</h3>
+              <p data-sc-desc class="mt-1 line-clamp-2 text-[14px] text-ink-muted {{ '' if first_item.description else 'hidden' }}">{{ first_item.description }}</p>
+              <a data-sc-link href="{{ enquire_url(first_item) }}" class="btn-ink mt-4 !px-5 !py-3 !text-[11px]">Enquire about this piece</a>
             </div>
-          </div>
-
-          <div class="mt-6 flex items-start justify-between gap-5">
-            <div class="min-w-0" aria-live="polite">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-peacock-400">
-                <span data-sc-cat>{{ names.get(first_item.category, "New design") }}</span> · <span data-sc-count>01 / {{ n | pad2 }}</span>
-              </p>
-              <h3 data-sc-title class="mt-1.5 text-[26px] text-ivory-50">{{ first_item.title }}</h3>
-              <p data-sc-desc class="mt-1.5 line-clamp-2 max-w-md text-[14.5px] text-ivory-200/75 {{ '' if first_item.description else 'hidden' }}">{{ first_item.description }}</p>
-              <a data-sc-link href="{{ enquire_url(first_item) }}" class="link-arrow mt-3">Enquire about this piece</a>
-            </div>
-            {% if n > 1 %}
-            {%- set arrow = "flex h-10 w-10 items-center justify-center rounded-full border border-ivory-200/35 text-ivory-100 transition hover:border-peacock-400 hover:bg-peacock-400 hover:text-ink-950" -%}
-            <div class="flex shrink-0 gap-2">
-              <button type="button" data-sc-prev aria-label="Previous design" class="{{ arrow }}">←</button>
-              <button type="button" data-sc-next aria-label="Next design" class="{{ arrow }}">→</button>
-            </div>
-            {% endif %}
-          </div>
+          </article>
 
           {% if n > 1 %}
-          <div data-sc-thumbs class="mt-6 grid grid-cols-4 gap-3" role="group" aria-label="Up next">
-            {% for k in range([4, n - 1] | min) %}
-            {%- set it = showcase[k + 1] -%}
-            <button type="button" data-at="{{ k + 1 }}" aria-label="Show {{ it.title }}" class="group/th overflow-hidden rounded-md border border-ivory-200/15 transition hover:border-peacock-400">
-              <img src="{{ it.images[0] }}" alt="" loading="lazy" class="aspect-square w-full object-cover opacity-75 transition duration-500 group-hover/th:scale-105 group-hover/th:opacity-100">
-            </button>
-            {% endfor %}
+          {%- set arrow = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong bg-ivory-50 text-ink-900 transition hover:border-gold-600 hover:bg-gold-400 hover:text-ink-950" -%}
+          <div class="mt-3 flex items-center gap-2.5">
+            <button type="button" data-sc-prev aria-label="Previous design" class="{{ arrow }}">←</button>
+            <div data-sc-thumbs class="no-scrollbar flex min-w-0 flex-1 gap-2.5 overflow-x-auto py-1" role="group" aria-label="All new designs">
+              {% for it in showcase %}
+              <button type="button" data-at="{{ loop.index0 }}" aria-label="Show {{ it.title }}" aria-current="{{ 'true' if loop.first else 'false' }}"
+                class="h-12 w-12 shrink-0 overflow-hidden rounded-md border-2 transition aria-[current=true]:border-gold-500 aria-[current=true]:opacity-100 aria-[current=false]:border-transparent aria-[current=false]:opacity-60 hover:opacity-100">
+                <img src="{{ it.images[0] }}" alt="" loading="lazy" class="h-full w-full object-cover">
+              </button>
+              {% endfor %}
+            </div>
+            <button type="button" data-sc-next aria-label="Next design" class="{{ arrow }}">→</button>
           </div>
           {% endif %}
         </div>
       {% else %}
-      <div class="flex aspect-[4/3] items-center justify-center rounded-[28px] border border-peacock-400/40 text-ivory-200/70">Fresh designs are on their way.</div>
+      <div class="flex aspect-[4/3] items-center justify-center rounded-[28px] border border-ink-800/25 text-ink-900">Fresh designs are on their way.</div>
       {% endif %}
     </div>
   </div>
@@ -111,12 +105,15 @@
     {% for label, d in trust %}
     {%- set i = loop.index0 -%}
     <li class="flex items-center gap-3 px-3 py-5 text-[13px] text-ink-soft sm:justify-center sm:py-[26px] sm:text-sm {{ 'border-l border-line' if i % 2 == 1 }} {{ 'border-t border-line lg:border-t-0' if i >= 2 }} {{ 'lg:border-l' if i == 2 }}">
-      <svg viewBox="0 0 24 24" class="ico h-[22px] w-[22px] shrink-0 stroke-peacock-600" aria-hidden="true"><path d="{{ d }}" /></svg>
+      <span class="icon-tile !h-9 !w-9"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ico h-[18px] w-[18px] stroke-current" aria-hidden="true"><path d="{{ d }}" /></svg></span>
       {{ label }}
     </li>
     {% endfor %}
   </ul>
 </section>
+
+{# Promotion from the owner dashboard: near the top, straight after the trust strip. #}
+{% if db.promo and db.promo.enabled %}<div id="promotion">{{ promo_banner(db.promo) }}</div>{% endif %}
 
 {# The main highlight: how a client's idea becomes a finished piece #}
 {% if transformations %}
@@ -133,17 +130,17 @@
 </section>
 {% endif %}
 
-<section aria-labelledby="loop-title" class="dark on-dark block-pad">
+<section aria-labelledby="loop-title" class="sage-band on-sage block-pad">
   <div data-reveal class="wrap text-center">
     <span class="eyebrow">The bespoke process</span>
     <h2 id="loop-title" class="h2">How your jewel <em>comes to life</em></h2>
     <ol class="mt-16 grid list-none gap-9 lg:grid-cols-5 lg:gap-0">
       {% for t, d in process_steps %}
       <li class="relative px-5">
-        {% if not loop.first %}<span class="absolute left-0 top-7 hidden h-px w-full -translate-x-1/2 bg-peacock-400/30 lg:block" aria-hidden="true"></span>{% endif %}
-        <span class="relative z-[1] mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-peacock-400 bg-ink-900 font-serif text-[22px] text-peacock-400">{{ loop.index }}</span>
-        <strong class="mt-5 block font-serif text-[19px] font-medium text-ivory-50">{{ t }}</strong>
-        <span class="mt-1.5 block text-sm text-ivory-200/70">{{ d }}</span>
+        {% if not loop.first %}<span class="absolute left-0 top-7 hidden h-px w-full -translate-x-1/2 bg-gold-600/50 lg:block" aria-hidden="true"></span>{% endif %}
+        <span class="relative z-[1] mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold-600 bg-ivory-50 font-serif text-[22px] text-ink-800">{{ loop.index }}</span>
+        <strong class="mt-5 block font-serif text-[19px] font-medium text-ink-950">{{ t }}</strong>
+        <span class="mt-1.5 block text-sm text-ink-900">{{ d }}</span>
       </li>
       {% endfor %}
     </ol>
@@ -157,6 +154,4 @@
     {{ category_tiles(cards) }}
   </div>
 </section>
-
-{% if db.promo and db.promo.enabled %}{{ promo_banner(db.promo) }}{% endif %}
 {% endblock %}

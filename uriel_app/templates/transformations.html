@@ -13,7 +13,7 @@
 {% for j in journeys %}
 <section aria-label="{{ j.title }}" class="block-pad {{ 'alt' if loop.index0 % 2 == 1 }}">
   <div data-reveal class="wrap">
-    <p class="mb-3 text-center font-serif text-[18px] italic text-peacock-600">No. {{ loop.index | pad2 }}</p>
+    <p class="mb-3 text-center font-serif text-[18px] italic text-gold-700">No. {{ loop.index | pad2 }}</p>
     {{ journey_card(j) }}
   </div>
 </section>

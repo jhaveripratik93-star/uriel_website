@@ -4,7 +4,7 @@
 # Run as root AFTER the code is in /opt/uriel_app:
 #
 #   cd /opt/uriel_app
-#   bash deploy/server_setup.sh urieldiamonds.in
+#   bash deploy/server_setup.sh urieldiamond.in
 #
 # Safe to re-run. It does not touch engagengrow (port 8000) or stockbata (port 8001).
 # ─────────────────────────────────────────────────────────────────────────────
@@ -16,7 +16,7 @@ APP_USER=uriel
 PORT=8002
 
 if [[ -z "$DOMAIN" ]]; then
-  echo "Usage: bash deploy/server_setup.sh <your-domain>   (example: urieldiamonds.in, without www)"
+  echo "Usage: bash deploy/server_setup.sh <your-domain>   (example: urieldiamond.in, without www)"
   exit 1
 fi
 cd "$APP_DIR"
@@ -83,6 +83,9 @@ else
 fi
 nginx -t
 systemctl reload nginx
+
+echo "==> Checking nginx can serve the CSS, JavaScript and fonts"
+bash deploy/fix_static.sh || echo "  fix_static.sh reported a problem: read the lines above"
 
 echo "==> Nightly backup of data/ (cron, 02:45)"
 chmod +x deploy/backup.sh

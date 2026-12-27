@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Owner Login | Uriel Diamonds{% endblock %}
-{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% include "admin/_app_head.html" %}{% endblock %}
 {% block content %}
 <section class="hero-bg px-6 py-24">
   <div class="form-card mx-auto max-w-md">
@@ -17,5 +17,5 @@
     </form>
   </div>
 </section>
-<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v={{ config.get('ASSET_VERSION', '1') }}" defer></script>
 {% endblock %}

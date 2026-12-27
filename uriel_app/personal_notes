@@ -1,0 +1,36 @@
+I'll check whether the new styles are in the built stylesheet, and whether an older copy of the site is still running on your PC.The new styles are built, but the copy of the site running on your PC is still the old one.
+
+- **The new files are there.** `static/css/site.css` was rebuilt at 07:44, and the new card and icon-square styles are in it.
+- **The running site predates them.** It's `run_dev.py` on http://127.0.0.1:5000, started at 07:31, before I made the changes at about 07:43. It's still sending the old pages: the old light header and the old stylesheet link (`site.css?v=58e67d757d`).
+
+The stylesheet link's version tag is worked out once, when the site starts. So a site started before a change keeps pointing browsers at the old stylesheet until it's restarted.
+
+**To see the changes on your PC:**
+1. In the terminal where `run_dev.py` is running, press **Ctrl+C** to stop it.
+2. Start it again:
+   ```powershell
+   cd C:\Users\xjhapra\uriel_website\uriel_app
+   .venv\Scripts\python run_dev.py
+   ```
+3. Reload http://127.0.0.1:5000 with **Ctrl+F5**.
+
+Two copies are running from the same terminal session: one with `.venv\Scripts\python` and one with the plain Python 3.11. If the page still looks old after the restart, close that terminal completely and start it once, using `.venv\Scripts\python` only.
+
+**If you meant the live site (urieldiamond.in):** it only changes after you upload and redeploy.
+1. On your PC:
+   ```powershell
+   cd c:\Users\xjhapra\uriel_website
+   tar --exclude=.venv --exclude=__pycache__ --exclude="*.pyc" --exclude=.env `
+       --exclude=backups --exclude=logs --exclude=node_modules --exclude="_*.py" `
+       --exclude=uriel_app/data -czf ..\uriel_app.tar.gz -C . uriel_app
+   scp c:\Users\xjhapra\uriel_app.tar.gz root@45.80.152.230:/tmp/
+   ssh root@45.80.152.230
+   ```
+2. On the server, once the prompt shows `root@srv1937870`:
+   ```bash
+   tar -xzf /tmp/uriel_app.tar.gz -C /opt && cd /opt/uriel_app
+   sed -i 's/\r$//' deploy/*.sh
+   bash deploy/redeploy.sh
+   ```
+
+`redeploy.sh` restarts the site, so the new version tag is picked up and visitors get the new stylesheet straight away.

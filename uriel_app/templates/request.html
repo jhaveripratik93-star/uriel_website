@@ -4,7 +4,7 @@
 {% block content %}
 {{ breadcrumb([("Home", "/"), ("Request a Design", none)], dark=true) }}
 {# Text and steps on the left, a light form card on the right. #}
-<section class="hero-bg on-dark">
+<section class="hero-bg">
   <div class="wrap grid items-start gap-14 pb-24 pt-14 sm:pt-20 lg:grid-cols-2 lg:gap-20">
     <div class="lg:sticky lg:top-28">
       <span class="eyebrow">Bespoke service</span>
@@ -13,10 +13,10 @@
       <ol class="mt-12 grid list-none gap-7">
         {% for t, d in steps %}
         <li class="flex gap-5">
-          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-peacock-400 font-serif text-xl text-peacock-400" aria-hidden="true">{{ loop.index }}</span>
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold-600 bg-ivory-50/60 font-serif text-xl text-ink-800" aria-hidden="true">{{ loop.index }}</span>
           <span>
-            <strong class="block font-serif text-[19px] font-medium text-ivory-50">{{ t }}</strong>
-            <span class="mt-1 block text-sm text-ivory-200/70">{{ d }}</span>
+            <strong class="block font-serif text-[19px] font-medium text-ink-950">{{ t }}</strong>
+            <span class="mt-1 block text-sm text-ink-900">{{ d }}</span>
           </span>
         </li>
         {% endfor %}

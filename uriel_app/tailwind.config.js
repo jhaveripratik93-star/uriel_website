@@ -1,7 +1,8 @@
 /** Uriel Tailwind config (same design system as the Next.js version).
  *
  * Follows engagengrow.com: Fraunces headings + Inter body, deep "ink" dark sections, ivory light
- * sections, fine 1px lines, soft shadows, and peacock green as the one accent colour.
+ * sections, fine 1px lines, soft shadows. Colours: the logo's sage, warm ivory, gold accents, and
+ * the logo green for text.
  *
  * Build:  npm run build:css   (writes static/css/site.css; the server only serves that file)
  */
@@ -9,16 +10,24 @@ module.exports = {
   content: ["./templates/**/*.html", "./static/js/**/*.js"],
   theme: {
     extend: {
+      // Brand colours come from the client's logo card: sage background #9bbab5, logo green #304836.
       colors: {
+        // The client's sage: header, page tops and hero.
+        sage: { DEFAULT: "#9bbab5", 50: "#f4f8f7", 100: "#e6efed", 200: "#cfdfdb", 300: "#b6ceca", 400: "#9bbab5", 500: "#86a8a2", 600: "#6f928c" },
+        // Logo green: text and the dark buttons.
         ink: {
-          950: "#061a17", 900: "#0b2622", 800: "#13362f", 700: "#1d4a41", 600: "#36685d", 100: "#e4eeeb",
-          DEFAULT: "#0b2622", soft: "#3d524d", muted: "#5f716c",
+          950: "#18271d", 900: "#223428", 800: "#304836", 700: "#3e5a46", 600: "#557260", 100: "#e3ece8",
+          DEFAULT: "#24382b", soft: "#334a3c", muted: "#4d6356",
         },
-        peacock: { 700: "#04655e", 600: "#087a70", 500: "#0e9384", 400: "#4dbdae", 300: "#7fd0c4", 100: "#ddf1ed" },
+        // Gold accent (same family as stockbata.in). 400 = buttons and badges (with logo-green text),
+        // 500/600 = lines and borders, 700 = small text on ivory (readable), 800 = large italic words
+        // on ivory, 900 = large italic words on sage, 100 = tinted icon tiles.
+        gold: { 900: "#5c4419", 800: "#6e5220", 700: "#8a6a2c", 600: "#a8813c", 500: "#c9a35c", 400: "#dcbd83", 300: "#e9d4a5", 100: "#f6eedd" },
+        // Warm ivory for the content sections, as on stockbata.in.
         ivory: { 50: "#fffdf8", 100: "#faf7f0", 200: "#f2ecdf" },
-        line: { DEFAULT: "#e4dfd2", strong: "#d6cfbe" },
+        line: { DEFAULT: "#e6e0d3", strong: "#d6cfbe" },
         // Older class names still used by the owner dashboard
-        forest: { 950: "#061a17", 900: "#0b2622", 800: "#13362f", 700: "#1d4a41", 100: "#e4eeeb" },
+        forest: { 950: "#18271d", 900: "#223428", 800: "#304836", 700: "#3e5a46", 100: "#e3ece8" },
       },
       fontFamily: {
         serif: ["Fraunces", "Georgia", '"Times New Roman"', "serif"],
@@ -30,7 +39,7 @@ module.exports = {
         lift: "0 12px 32px rgba(11,38,34,.12)",
         shot: "0 24px 60px rgba(11,38,34,.12)",
         deep: "0 30px 80px rgba(0,0,0,.35)",
-        glow: "0 -10px 70px rgba(77,189,174,.16), 0 30px 80px rgba(0,0,0,.45)",
+        glow: "0 -10px 70px rgba(155,186,181,.18), 0 30px 80px rgba(0,0,0,.40)",
       },
       keyframes: {
         fadeUp: { from: { opacity: "0", transform: "translateY(18px)" }, to: { opacity: "1", transform: "none" } },

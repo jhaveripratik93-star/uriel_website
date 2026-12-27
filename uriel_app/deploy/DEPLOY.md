@@ -13,8 +13,8 @@ engagengrow or stockbata.
 | nginx site | (its own) | `stockbata.in` | **`uriel`** |
 | Data | PostgreSQL | PostgreSQL `stockbata_db` | **`data/` folder (db.json + photos)** |
 
-In this guide, **`urieldiamonds.in` stands for your domain**. Replace it everywhere with the real
-one. The server IP is the one in the stockbata guide; use another IP if Uriel goes elsewhere.
+Domain: **`urieldiamond.in`** (registered at GoDaddy). Server: the Hostinger KVM VPS at
+**`45.80.152.230`** (the same one as stockbata.in).
 
 **Things to know**
 - **No Node.js on the server.** The stylesheet `static/css/site.css` is built on your PC and
@@ -33,11 +33,23 @@ one. The server IP is the one in the stockbata guide; use another IP if Uriel go
 
 ## Prerequisites
 
-1. **DNS.** In the domain provider's panel, add two **A records**:
-   - `urieldiamonds.in` → `45.80.152.230`
-   - `www.urieldiamonds.in` → `45.80.152.230`
-
-   Check from Windows with `nslookup urieldiamonds.in`. HTTPS (Step 5) needs this working.
+1. **Point the domain at the server (GoDaddy DNS).** The domain uses GoDaddy's name servers
+   (`ns59/ns60.domaincontrol.com`), so the records are changed at GoDaddy, not at Hostinger.
+   1. Sign in at godaddy.com, open **My Products**, then next to `urieldiamond.in` choose
+      **DNS** (or **Manage DNS**).
+   2. Find the **A** record with name **`@`**. It points to GoDaddy's parking page
+      (`15.197.148.33` / `3.33.130.190`). Edit it: value **`45.80.152.230`**, TTL **1/2 hour**.
+      Delete any second `@` A record, so only one remains.
+   3. Find the record with name **`www`**. Either leave it as a **CNAME** to `@`, or delete it and
+      add an **A** record `www` → **`45.80.152.230`**.
+   4. Delete any **AAAA** records for `@` or `www` (the server is only set up for IPv4).
+   5. Under **Forwarding**, make sure no domain forwarding is switched on.
+   6. Wait 10 to 60 minutes, then check from Windows:
+      ```powershell
+      nslookup urieldiamond.in
+      nslookup www.urieldiamond.in
+      ```
+      Both must show `45.80.152.230`. HTTPS (Step 5) needs this working.
 2. **SSH access**: `ssh root@45.80.152.230` works (same as for stockbata).
 3. **Ports 80 and 443 open.** They already are if stockbata works.
 
@@ -77,7 +89,7 @@ cd /opt/uriel_app
 sed -i 's/\r$//' deploy/*.sh
 
 # One-time setup: venv, user, .env, service, nginx site, nightly backup
-bash deploy/server_setup.sh urieldiamonds.in
+bash deploy/server_setup.sh urieldiamond.in
 ```
 
 The script:
@@ -97,18 +109,18 @@ Quick check:
 ```bash
 systemctl status uriel                                               # active (running)
 curl -s http://127.0.0.1:8002/health                                 # {"status":"ok"}
-curl -s -o /dev/null -w "%{http_code}\n" -H "Host: urieldiamonds.in" http://127.0.0.1/   # 200
+curl -s -o /dev/null -w "%{http_code}\n" -H "Host: urieldiamond.in" http://127.0.0.1/   # 200
 ```
 
 ## Step 4: Check in a browser
 
-Once DNS works, `http://urieldiamonds.in` shows the site. The owner login will not work until
+Once DNS works, `http://urieldiamond.in` shows the site. The owner login will not work until
 Step 5.
 
 ## Step 5: HTTPS
 
 ```bash
-certbot --nginx -d urieldiamonds.in -d www.urieldiamonds.in
+certbot --nginx -d urieldiamond.in -d www.urieldiamond.in
 ```
 
 When asked, choose to **redirect** HTTP to HTTPS. Certbot edits `/etc/nginx/sites-available/uriel`
@@ -116,7 +128,7 @@ and renews the certificate automatically. Check renewal with `certbot renew --dr
 
 ## Step 6: First login
 
-1. Open `https://urieldiamonds.in/admin` and log in with the password from Step 3.
+1. Open `https://urieldiamond.in/admin` and log in with the password from Step 3.
 2. In **Home & About**, fill in the shop details that are still placeholders: WhatsApp, email,
    Instagram and opening hours.
 
@@ -126,6 +138,30 @@ nano /opt/uriel_app/.env        # edit ADMIN_PASSWORD=...
 systemctl restart uriel
 ```
 Use at least 12 characters. Changing `SECRET_KEY` as well logs out everyone who is signed in.
+
+---
+
+## Owner app and new-request notifications
+
+The owner dashboard can be installed on a phone as an app, and shows a notification for every new
+design request, even when the app is closed.
+
+1. On the phone, open `https://urieldiamond.in/admin` and sign in.
+2. Install it:
+   - **Android (Chrome):** menu ⋮ → **Install app** (or **Add to Home screen**).
+   - **iPhone (Safari, iOS 16.4 or newer):** Share → **Add to Home Screen**, then open **Uriel Owner**
+     from the home screen and sign in there. iPhones only allow notifications from the installed app.
+3. In the dashboard, tap **Turn on notifications** and allow them, then **Send a test**.
+
+Repeat on each phone that should be notified (up to 10). **Turn off** on a phone stops it.
+
+- The site's notification key is created automatically in `data/.vapid_private.pem`. Keep it (it is in
+  the nightly backup): if it is lost, every phone has to tap **Turn on notifications** again.
+- Notifications show the customer's name and the start of their message on the lock screen.
+- The login session lasts 12 hours, so the app asks for the password again after that. Notifications
+  keep arriving while signed out.
+- No notification? Check the phone allows notifications for the app/site, then use **Send a test**.
+  Errors are in `journalctl -u uriel -n 50 --no-pager` (lines starting "Push to").
 
 ---
 
@@ -246,8 +282,10 @@ npm run build:css    # writes static/css/site.css
   photos at a time.
 - **Uploads fail with "permission denied" in the logs:** run
   `chown -R uriel:uriel /opt/uriel_app/data`.
-- **The page has no styling:** nginx cannot read `/opt/uriel_app/static`. Run
-  `chmod -R a+rX /opt/uriel_app/static && chmod a+rX /opt/uriel_app`.
+- **The page shows without styling (no CSS):** nginx (user `www-data`) cannot read
+  `/opt/uriel_app/static`. Run `bash deploy/fix_static.sh`. It adds read permission and
+  then fetches the CSS, JavaScript and fonts through nginx, marking each one OK or PROBLEM.
+  `server_setup.sh` and `redeploy.sh` run it automatically.
 - **Port 8002 is taken:** change `PORT=` in `.env` and both `proxy_pass` lines in
   `/etc/nginx/sites-available/uriel`, then `systemctl restart uriel && nginx -t && systemctl reload nginx`.
 
