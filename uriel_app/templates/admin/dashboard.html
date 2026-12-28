@@ -57,7 +57,7 @@
     </p>
   </section>
 
-  {%- set tabs = [("requests", "Requests (%d)" % requests|length), ("new", "New transformation"), ("journeys", "Transformations (%d)" % journeys|length), ("items", "Pieces (%d)" % items|length), ("collections", "Collections"), ("site", "Home & About"), ("promo", "Promotion")] -%}
+  {%- set tabs = [("requests", "Requests (%d)" % requests|length), ("new", "New transformation"), ("journeys", "Transformations (%d)" % journeys|length), ("items", "Pieces (%d)" % items|length), ("collections", "Collections"), ("site", "Home & About"), ("promo", "Promotion"), ("subscribers", "Updates list (%d)" % db.subscribers|length)] -%}
   <div class="mt-6 flex flex-wrap gap-3" role="group" aria-label="Sections">
     {% for id, label in tabs %}
     <button type="button" data-tab="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
@@ -464,6 +464,41 @@
     </fieldset>
     <button type="submit" class="btn-ink" data-busy-text="Saving…">Save changes</button>
   </form>
+
+  {# ── Updates list: visitors who left their name and mobile in the "Get updates" card ── #}
+  <div data-panel="subscribers" hidden class="mt-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="max-w-2xl text-sm text-forest-800">People who asked to hear about new designs, from the small "Get updates" card on the website. Message them on WhatsApp when a new or festive collection arrives.</p>
+      {% if db.subscribers %}<a href="/api/admin/subscribers.csv" class="btn-line !px-4 !py-2.5 !text-[11px] text-ink-900">Download list (Excel)</a>{% endif %}
+    </div>
+    {% if not db.subscribers %}
+    <p class="rounded-lg border border-line bg-ivory-50 p-8 text-center text-ink-muted">No sign-ups yet. They appear here when visitors use the "Get updates" card.</p>
+    {% else %}
+    <div class="card overflow-x-auto">
+      <table class="w-full min-w-[560px] text-left text-sm">
+        <thead class="border-b border-line bg-ivory-100 text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+          <tr><th class="px-4 py-3 font-semibold">Name</th><th class="px-4 py-3 font-semibold">Mobile</th><th class="px-4 py-3 font-semibold">Signed up</th><th class="px-4 py-3"><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for s in db.subscribers %}
+          <tr>
+            <td class="px-4 py-3 font-medium text-ink-900">{{ s.name }}</td>
+            <td class="px-4 py-3 text-ink-900">+{{ s.phone }}</td>
+            <td class="px-4 py-3 text-ink-muted">{{ s.createdAt | date_in }}</td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap items-center justify-end gap-4">
+                <a href="https://wa.me/{{ s.phone }}?text={{ ('Hello ' ~ s.name ~ ', this is Vinay from Uriel Diamonds. ') | urlencode }}" target="_blank" rel="noreferrer" class="btn !gap-1.5 !px-3 !py-2 !text-[10px] bg-[#1f7a4d] text-white hover:bg-[#186640]">WhatsApp</a>
+                <button type="button" data-delete="/api/admin/subscribers/{{ s.id }}" data-confirm="Remove {{ s.name }} from the updates list?" data-ok="Removed from the list." class="text-xs uppercase tracking-[0.15em] text-red-700 underline">Remove</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-ink-muted">To message everyone at once, download the list and add the numbers to a WhatsApp Business <em>broadcast list</em>. Only people who saved the shop's number receive broadcasts. Remove anyone who asks to stop.</p>
+    {% endif %}
+  </div>
 
   {# ── Promotion ────────────────────────────────────────────────────── #}
   <div data-panel="promo" hidden>

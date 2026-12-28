@@ -117,12 +117,12 @@
 
 {# The main highlight: how a client's idea becomes a finished piece #}
 {% if transformations %}
-<section aria-labelledby="transformations-title" class="block-pad">
+<section aria-labelledby="transformations-title" class="py-14 lg:py-16">
   <div data-reveal class="wrap">
     {% set t %}From a client&#39;s idea to <em>a finished jewel</em>.{% endset %}
-    {{ section_heading("Design transformations", t, "See what was asked, how Vinay reimagined it, and the jewel he created.", id="transformations-title", class="mb-16") }}
+    {{ section_heading("Design transformations", t, "See what was asked, how Vinay reimagined it, and the jewel he created.", id="transformations-title", class="mb-10") }}
     {% call(j) carousel(transformations, "Design transformations", "basis-full", 11000 if transformations|length > 1 else 0) %}{{ journey_card(j) }}{% endcall %}
-    <div class="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
       <a href="/transformations" class="btn-ink">View all transformations</a>
       <a href="/request" class="btn-line text-ink">Begin your own</a>
     </div>

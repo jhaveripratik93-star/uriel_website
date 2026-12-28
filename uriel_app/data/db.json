@@ -20,7 +20,9 @@
       "finalImages": [
         "/demo/ring-marble.jpg",
         "/demo/ring-hand.jpg"
-      ]
+      ],
+      "feedbackText": "It is even more beautiful than I imagined. Vinay kept the feel of my grandmother's band and the halo makes the diamond sparkle from across the room. I could not stop looking at it.",
+      "feedbackAuthor": "Priya, Mumbai (example)"
     },
     {
       "id": "b27e1353-14d0-4a9b-b691-00389f71b901",
@@ -40,7 +42,9 @@
       "finalNote": "Gold leaf drop earrings, pavé-set with small diamonds, made for a wedding day.",
       "finalImages": [
         "/demo/earrings-gold-drop.jpg"
-      ]
+      ],
+      "feedbackText": "I wore them at my sister's wedding and everyone asked where they were from. Light enough to wear all evening, and the leaf shape catches the light every time I turn my head.",
+      "feedbackAuthor": "Ananya, Pune (example)"
     },
     {
       "id": "5f36a262-ce53-440e-871d-3c24080c2deb",
@@ -60,17 +64,19 @@
       "finalNote": "A halo pendant with matching studs, finished as a perfect anniversary set.",
       "finalImages": [
         "/demo/pendant-set.jpg"
-      ]
+      ],
+      "feedbackText": "My wife cried when she opened the box. Vinay sent us three designs on WhatsApp, helped us choose, and delivered two days before our anniversary. Thank you, Uriel.",
+      "feedbackAuthor": "Rahul & Sneha, Thane (example)"
     }
   ],
   "promo": {
     "enabled": true,
-    "eyebrow": "Festive season",
-    "headline": "Book a free design consultation",
-    "text": "Share your idea with Vinay and receive customised design options for your ring, earrings, chain or bracelet.",
+    "eyebrow": "Year-End Sale is live",
+    "headline": "Up to 20% off making charges",
+    "text": "Our year-end celebration: on every ring, pair of earrings, chain and bracelet ordered before 31 December, including fully custom designs by Vinay. Visit the shop or send your idea today.",
     "ctaLabel": "Request a design",
     "ctaLink": "/request",
-    "image": "/demo/earrings-bokeh.jpg"
+    "image": "/demo/rings-gold-bands.jpg"
   },
   "categories": [
     {
@@ -329,6 +335,7 @@
       "headline": "Your imagination, set in diamonds.",
       "text": "Tell us what you dream of. We design it, refine it with you, and craft it by hand.",
       "updates": [
+        "Year-End Sale is live: up to 20% off making charges on orders placed before 31 December.",
         "The festive collection is now in store. See it under New & Festive.",
         "Book a free design consultation and receive customised options for your piece.",
         "Every custom piece is designed by Vinay and shared with you for approval before it is made.",
@@ -352,5 +359,15 @@
       "hours": "Monday to Saturday: 10:30 AM to 8:00 PM\nSunday: by appointment",
       "mapUrl": ""
     }
-  }
+  },
+  "pushSubscriptions": [],
+  "subscribers": [
+    {
+      "id": "0c01980c-aa95-49f4-a796-eb595d056014",
+      "createdAt": "2026-12-28T05:36:40.856Z",
+      "name": "Pratik Jhaveri",
+      "phone": "919967116519",
+      "page": "/"
+    }
+  ]
 }

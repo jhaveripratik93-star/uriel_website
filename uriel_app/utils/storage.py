@@ -25,7 +25,8 @@ UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
 LOCK_FILE = os.path.join(DATA_DIR, ".db.lock")
 
 # pushSubscriptions: the owner's phones that receive a notification for each new request (utils/push.py).
-EMPTY = {"requests": [], "journeys": [], "promo": None, "categories": [], "items": [], "site": None, "pushSubscriptions": []}
+# subscribers: visitors who left their name and mobile in the "Get updates" card, to hear about new designs.
+EMPTY = {"requests": [], "journeys": [], "promo": None, "categories": [], "items": [], "site": None, "pushSubscriptions": [], "subscribers": []}
 
 _thread_lock = threading.Lock()
 
@@ -77,7 +78,7 @@ def _normalise(parsed):
         db["categories"] = copy.deepcopy(DEFAULT_CATEGORIES)
     if not isinstance(db.get("items"), list):
         db["items"] = []
-    for key in ("requests", "journeys", "pushSubscriptions"):
+    for key in ("requests", "journeys", "pushSubscriptions", "subscribers"):
         if not isinstance(db.get(key), list):
             db[key] = []
 

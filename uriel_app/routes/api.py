@@ -4,7 +4,7 @@ The URLs and methods are the same as in the Next.js version.
 """
 import re
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, make_response, request
 
 from utils.auth import (
     admin_required_json,
@@ -51,6 +51,79 @@ def client_ip():
 
 
 # ── Public ─────────────────────────────────────────────────────────────────────
+
+def indian_mobile(raw):
+    """'98765 43210', '+91 98765-43210', '098765 43210' -> '919876543210'. '' if it is not a valid number."""
+    d = re.sub(r"\D", "", str(raw or ""))
+    if len(d) == 11 and d.startswith("0"):
+        d = d[1:]
+    if len(d) == 10:
+        d = "91" + d
+    return d if 11 <= len(d) <= 15 else ""
+
+
+@bp.post("/subscribe")
+def subscribe():
+    """The "Get updates" card: a visitor leaves their name and mobile to hear about new designs."""
+    if form("website", 10):  # honeypot field: only bots fill it in
+        return ok()
+    name = form("name", 80)
+    phone = indian_mobile(form("phone", 30))
+    if not name:
+        return fail("Please enter your name.")
+    if not phone:
+        return fail("Please enter a valid mobile number.")
+    entry = {"id": new_id(), "createdAt": now_iso(), "name": name, "phone": phone, "page": form("page", 120)}
+
+    def mutate(db):
+        subs = db["subscribers"]
+        same = next((s for s in subs if s["phone"] == phone), None)
+        if same:  # signing up twice only updates the name
+            same["name"] = name
+            return "again"
+        if len(subs) >= 20000:
+            return "full"
+        subs.insert(0, entry)
+        return "new"
+
+    result = update_db(mutate)
+    if result == "full":
+        return fail("Sign-ups are closed for now. Please contact the shop.", 503)
+    if result == "new":
+        notify_owner({"title": f"New updates sign-up: {name}", "body": f"+{phone} wants to hear about new designs.", "url": "/admin#subscribers", "tag": f"sub-{entry['id']}"})
+    return ok()
+
+
+@bp.get("/admin/subscribers.csv")
+@admin_required_json
+def subscribers_csv():
+    """Download the updates list (opens in Excel / Google Sheets)."""
+    import csv
+    import io
+
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Name", "Mobile", "Signed up", "Page"])
+    for s in read_db()["subscribers"]:
+        # A leading apostrophe stops spreadsheets treating names like "=..." as formulas.
+        safe = lambda v: "'" + v if str(v)[:1] in "=+-@" else v
+        w.writerow([safe(s["name"]), "+" + s["phone"], s["createdAt"][:10], safe(s.get("page", ""))])
+    resp = make_response("\ufeff" + buf.getvalue())  # BOM so Excel reads names in any language
+    resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+    resp.headers["Content-Disposition"] = "attachment; filename=uriel-updates-list.csv"
+    return resp
+
+
+@bp.delete("/admin/subscribers/<sid>")
+@admin_required_json
+def delete_subscriber(sid):
+    def mutate(db):
+        before = len(db["subscribers"])
+        db["subscribers"] = [s for s in db["subscribers"] if s["id"] != sid]
+        return len(db["subscribers"]) < before
+
+    return ok() if update_db(mutate) else fail("Not found", 404)
+
 
 @bp.post("/requests")
 def create_request():
