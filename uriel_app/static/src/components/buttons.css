@@ -1,0 +1,21 @@
+/* Buttons and arrow links. Button size (padding, text size) is in .btn. */
+
+@layer components {
+  /* ── Buttons: one primary style, one quiet style (as on engagengrow) ── */
+  .btn { @apply inline-flex cursor-pointer items-center justify-center gap-2.5 rounded border border-transparent px-[30px] py-[15px] text-[13px] font-semibold uppercase leading-none no-underline transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; letter-spacing: 0.16em; }
+  /* Gold button with logo-green text, as on stockbata.in. */
+  .btn-gold-main { @apply btn border-gold-600/50 bg-gold-400 text-ink-950 shadow-card hover:bg-gold-300; }
+  /* Logo-green button (the exact green of the logo lettering). */
+  .btn-ink { @apply btn bg-ink-800 text-ivory-50 hover:bg-ink-700; }
+  .btn-line { @apply btn border-current bg-transparent hover:bg-gold-500/10; }
+  /* Older names, still used by the owner dashboard and forms */
+  .btn-green { @apply btn-ink; }
+  .btn-outline { @apply btn-line text-ink; }
+  .btn-gold { @apply btn-gold-main; }
+
+  /* Text link with an arrow that slides on hover */
+  .link-arrow { @apply inline-flex items-center gap-2 text-[12px] font-semibold uppercase text-gold-800 no-underline transition-colors hover:text-ink; letter-spacing: 0.16em; }
+  .link-arrow::after { content: "→"; @apply transition-transform duration-200; }
+  .link-arrow:hover::after { transform: translateX(4px); }
+  .on-sage .link-arrow { @apply text-ink-900 hover:text-gold-900; }
+}

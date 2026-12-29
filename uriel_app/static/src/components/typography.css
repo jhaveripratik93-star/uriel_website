@@ -1,0 +1,17 @@
+/* Text styles used on every page: small gold label (.eyebrow), page title (.h1), section title (.h2),
+   intro paragraph (.lead). Change a font size here and it changes on every page. */
+
+@layer components {
+  /* ── Type ── */
+  .eyebrow { @apply block text-xs font-semibold uppercase text-gold-800; letter-spacing: 0.32em; }
+  .on-sage .eyebrow { @apply text-ink-900; }
+  .h1 { font-size: clamp(38px, 5.6vw, 64px); }
+  .h2 { font-size: clamp(30px, 4vw, 46px); @apply mt-3.5; }
+  .h1 em, .h2 em, h3 em { @apply italic text-gold-700; }
+  /* Deep gold on sage: only used for large italic words, where it is readable. */
+  .on-sage .h1 em, .on-sage .h2 em, .on-sage h3 em { @apply text-gold-900; }
+  .lead { @apply mt-5 max-w-[560px] text-lg text-ink-soft; }
+  .on-sage .lead { @apply text-ink-900; }
+  .on-sage { @apply text-ink-900; }
+  .on-sage h1, .on-sage h2, .on-sage h3 { @apply text-ink-950; }
+}

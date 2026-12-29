@@ -1,0 +1,5 @@
+/* Page width. .wrap centres the content; the maximum width (max-w-wrap) is set in tailwind.config.js. */
+
+@layer components {
+  .wrap { @apply mx-auto max-w-wrap px-6; }
+}

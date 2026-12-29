@@ -1,0 +1,13 @@
+/* Form labels, text boxes and the form card, used by the request form, the updates card and the dashboard. */
+
+@layer components {
+  /* ── Forms ── */
+  .label { @apply mb-2 block text-[11px] font-semibold uppercase text-ink-soft; letter-spacing: 0.2em; }
+  .field { @apply w-full rounded-md border border-line-strong bg-ivory-100 px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-ink-700 focus:bg-white focus:shadow-[0_0_0_3px_rgba(201,163,92,.30)]; }
+  .form-card { @apply rounded-lg border border-line bg-ivory-50 px-6 py-8 text-ink shadow-deep sm:px-10 sm:py-11; }
+  /* Light cards placed on a dark section keep dark headings. */
+  .on-sage .form-card .eyebrow { @apply text-gold-700; }
+
+  /* Line icons */
+  .ico { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}

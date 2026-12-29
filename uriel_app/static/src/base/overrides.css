@@ -1,0 +1,9 @@
+/* Rules that must win over everything else. Imported near the end of main.css. */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fade-up { animation: none !important; }
+}
+
+/* The hidden attribute always wins, even over layout classes such as "flex". */
+[hidden] { display: none !important; }

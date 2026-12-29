@@ -1,0 +1,10 @@
+/* Page sections: vertical spacing (.block-pad), light band (.alt), sage band (.sage-band), page top (.hero-bg). */
+
+@layer components {
+  /* ── Sections ── */
+  .block-pad { @apply py-[84px] sm:py-[120px]; }
+  .alt { @apply border-y border-line bg-ivory-50; }
+  .sage-band { @apply border-y border-ink-800/10 bg-sage-400 text-ink-900; }
+  /* Page tops: warm ivory with a soft gold glow at the top (the sage is kept for the header and bands). */
+  .hero-bg { @apply border-b border-line; background: radial-gradient(110% 75% at 50% 0%, theme("colors.gold.100") 0%, theme("colors.ivory.100") 60%, theme("colors.ivory.200") 100%); }
+}

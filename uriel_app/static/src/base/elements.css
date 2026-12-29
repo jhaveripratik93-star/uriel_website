@@ -1,0 +1,10 @@
+/* Page-wide defaults for plain HTML elements: background, body text, headings, focus ring.
+   The colour names (ivory, ink, gold, sage) are defined in tailwind.config.js. */
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { @apply bg-ivory-100 font-sans text-ink antialiased; line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3 { @apply font-serif font-medium; letter-spacing: -0.01em; line-height: 1.12; }
+  :focus-visible { outline: 2px solid theme("colors.gold.600"); outline-offset: 3px; }
+  ::selection { @apply bg-gold-100 text-ink; }
+}

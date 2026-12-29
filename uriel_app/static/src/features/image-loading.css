@@ -1,0 +1,14 @@
+/* Soft gold shimmer behind a photo while it loads (static/js/site/image-loading.js).
+   Only when JavaScript runs (.js on <html>), so a photo is never left looking unfinished.
+   Visitors who prefer less motion see a plain warm background instead. */
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+.js img.shimmer:not(.is-loaded) {
+  background-color: theme("colors.ivory.200");
+  background-image: linear-gradient(100deg, transparent 30%, rgba(233, 212, 165, 0.55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js img.shimmer:not(.is-loaded) { animation: none; background-image: none; }
+}

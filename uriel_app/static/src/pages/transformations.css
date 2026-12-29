@@ -1,0 +1,26 @@
+/* Transformation sizes: the 01 to 04 steps on the Transformations page, the home page slider and
+   the owner's preview. Template: templates/components/transformation_card.html.
+   Sizes use Tailwind names: h-36 = 144px, h-40 = 160px, text-[17px] = 17px. "lg:" = desktop (1024px+),
+   "md:" = tablet (768px+), "sm:" = large phone (640px+). */
+
+@layer components {
+  /* Title of one transformation, above its steps. */
+  .tf-title { @apply mt-2 text-[24px] sm:text-[27px]; }
+
+  /* One step. On phones the steps scroll sideways; each is 80% of the screen wide so the next one peeks in. */
+  .tf-step { @apply w-[80%] shrink-0 snap-start md:w-auto md:shrink; }
+  /* Row with the step number and step heading. */
+  .tf-step-head { @apply flex items-baseline gap-2.5 md:min-h-[52px]; }
+  .tf-step-number { @apply font-serif text-[34px] font-normal leading-none; }
+  .tf-step-heading { @apply font-serif text-[17px] font-medium leading-snug text-ink; }
+  /* Text under a step's photo. */
+  .tf-step-text { @apply mt-3 text-[13.5px] leading-relaxed; }
+
+  /* Height of the step photos, the customer's video and the "Coming soon" box (phone / desktop). */
+  .tf-photo { @apply h-36 lg:h-40; }
+  /* Small photo buttons under a step's photo, when it has several. */
+  .tf-thumb { @apply h-9 w-9; }
+
+  /* Step 04: the customer's quote. */
+  .tf-quote { @apply font-serif text-[15px] italic leading-relaxed; }
+}

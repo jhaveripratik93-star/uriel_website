@@ -1,0 +1,24 @@
+/* Cards, icon tiles and framed photos. */
+
+@layer components {
+  /* Cards, as on stockbata.in: near-white on ivory, a fine border and a soft shadow.
+     On the lighter .alt sections the card takes the warmer ivory so it still stands out. */
+  .card { @apply overflow-hidden rounded-lg border border-line bg-ivory-50 shadow-card; }
+  .alt .card { @apply bg-ivory-100; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-lift; }
+  /* Small tinted square holding a line icon. */
+  .icon-tile { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-gold-500/35 bg-gold-100 text-gold-800; }
+  .on-sage .icon-tile { @apply border-gold-600/40 bg-ivory-50/70 text-ink-800; }
+
+  /* A screenshot-style photo: fine border, rounded corners, soft shadow */
+  .shot { @apply overflow-hidden rounded-lg border border-line bg-ivory-50 shadow-shot; }
+  /* Tinted panel offset behind a photo (engagengrow's .story-pic::before) */
+  .offset-panel { @apply relative; }
+  .offset-panel::before { content: ""; @apply absolute rounded-md bg-sage-200; inset: 8% 4% -6% 10%; z-index: 0; }
+  .offset-panel.rev::before { inset: 8% 10% -6% 4%; }
+  @media (min-width: 1024px) {
+    .offset-panel::before { inset: 10% -4% -7% 14%; }
+    .offset-panel.rev::before { inset: 10% 14% -7% -4%; }
+  }
+  .offset-panel > * { @apply relative z-[1]; }
+}

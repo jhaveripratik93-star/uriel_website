@@ -1,0 +1,6 @@
+/* Scroll-in effect (static/js/site/scroll-reveal.js adds .is-shown). Only when JavaScript runs, never for
+   visitors who prefer reduced motion, so content is never left invisible. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { transition: opacity .7s ease-out, transform .7s ease-out; }
+  .js [data-reveal]:not(.is-shown) { opacity: 0; transform: translateY(2rem); }
+}

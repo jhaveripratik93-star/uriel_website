@@ -1,0 +1,50 @@
+/* Home page sizes. Templates: templates/pages/home/ (hero.html is the top of the page).
+   Sizes use Tailwind names: py-12 = 48px top and bottom, max-w-[360px] = at most 360px wide.
+   "lg:" = desktop (1024px+), "md:" = tablet (768px+). */
+
+@layer components {
+  /* Top of the page: space above and below, and the split between the text (left) and the
+     "Newly designed" card (right) on tablet and desktop. */
+  .home-hero { @apply grid items-center gap-10 py-12 md:grid-cols-[1.25fr_0.75fr] md:gap-10 lg:gap-16 lg:py-14; }
+
+  /* "Latest from the atelier" box: its width, and the height of the scrolling list. */
+  .home-updates { @apply mt-12 max-w-[480px]; }
+  .home-updates-list { @apply h-[128px]; }
+
+  /* "Newly designed" card on the right: its width. */
+  .home-showcase { @apply mx-auto w-full min-w-0 max-w-[360px] md:mr-0; }
+  /* The piece's name under the photo. */
+  .home-showcase-title { @apply mt-1 text-[22px]; }
+  /* Small photos in the strip under the card. */
+  .home-showcase-thumb { @apply h-12 w-12; }
+}
+
+/* "What our customers say" (templates/pages/home/reviews.html). */
+@layer components {
+  /* Google rating pill under the heading. */
+  .reviews-rating { @apply mx-auto mt-6 flex w-fit items-center gap-3 rounded-full border border-line bg-ivory-50 px-5 py-2.5 text-[14px] text-ink-soft no-underline shadow-card transition; }
+  .reviews-stars { @apply flex text-[17px] leading-none tracking-[0.08em]; }
+  /* The quote cards: one column on phones, up to three side by side. */
+  .reviews-grid { @apply mt-12 grid list-none gap-6; }
+  .reviews-card { @apply flex flex-col px-7 pb-6 pt-5; }
+  .reviews-mark { @apply block font-serif text-[56px] leading-[0.9] text-gold-500; }
+  .reviews-quote { @apply mb-6 mt-1 font-serif text-[17px] italic leading-relaxed text-ink-900; }
+}
+
+/* "Meet the designer" (templates/pages/home/meet_the_designer.html). */
+@layer components {
+  /* The photo of Vinay: portrait shape, at most 460px wide. */
+  .story-photo { @apply mx-auto w-full max-w-[460px]; }
+  .story-text { @apply mt-5 max-w-[560px] space-y-4 text-[17px] leading-relaxed text-ink-soft; }
+  .story-signature { @apply mt-6 font-serif text-[26px] italic text-gold-700; }
+  /* Up to three facts, e.g. "25+ years of craft". */
+  .story-facts { @apply mt-8 flex flex-wrap gap-x-10 gap-y-5 border-t border-line pt-7; }
+  .story-fact-value { @apply font-serif text-[36px] leading-none text-ink-900; }
+  .story-fact-label { @apply mt-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-muted; }
+}
+
+/* Promotion banner: "Ends in 3 days" (templates/components/promotion_banner.html). */
+@layer components {
+  .promo-countdown { @apply mt-6 inline-flex items-center gap-2.5 rounded-full border border-gold-600/40 bg-ivory-50 px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800; }
+  .promo-countdown[data-urgent] { @apply border-gold-600 bg-gold-400 text-ink-950; }
+}

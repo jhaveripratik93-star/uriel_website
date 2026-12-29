@@ -1,0 +1,14 @@
+/* Top menu links (templates/partials/site_header.html). A thin gold line grows under a link on
+   hover and stays under the menu item of the page you are on (aria-current="page"). */
+
+@layer components {
+  .nav-link { @apply relative py-1.5 no-underline transition hover:text-gold-800 aria-[current=page]:text-ink-950; }
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-gold-700 transition-transform duration-300;
+  }
+  .nav-link:hover::after, .nav-link[aria-current="page"]::after { @apply scale-x-100; }
+
+  /* Collection tiles: the "4 designs →" arrow moves when the whole tile is hovered. */
+  .group:hover .link-arrow::after { transform: translateX(4px); }
+}

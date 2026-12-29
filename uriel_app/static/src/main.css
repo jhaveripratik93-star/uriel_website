@@ -1,0 +1,41 @@
+/* Uriel Diamonds: the entry file of the site's CSS. `npm run build:css` turns it into static/css/site.css.
+   Each import below is one topic; see templates/README.md for which file changes what.
+
+   Colours come from the client's logo card (names are set in tailwind.config.js):
+   - sage #9bbab5 (the logo's background) for the header, page tops, the process and shop bands and
+     the footer (.on-sage, .sage-band);
+   - warm ivory for the content sections and cards;
+   - gold for accents: eyebrows, italic words, the main button, badges, lines;
+   - logo green #304836 for text and the dark buttons.
+   Layout and type follow engagengrow.com / stockbata.in.
+
+   Keep the order: later files win when two rules set the same thing. */
+
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Whole site */
+@import "./base/fonts.css";
+@import "./base/elements.css";
+@import "./components/sliders.css";
+@import "./components/layout.css";
+@import "./components/typography.css";
+@import "./components/buttons.css";
+@import "./components/sections.css";
+@import "./components/cards.css";
+@import "./components/lists-and-pills.css";
+@import "./components/forms.css";
+@import "./components/navigation.css";
+
+/* Sizes of one page or one feature */
+@import "./pages/home.css";
+@import "./pages/transformations.css";
+@import "./pages/piece.css";
+@import "./features/updates-signup.css";
+@import "./features/whatsapp-button.css";
+@import "./features/image-loading.css";
+
+/* Last */
+@import "./base/overrides.css";
+@import "./features/scroll-reveal.css";

@@ -1,0 +1,8 @@
+/* Sliders: home showcase, carousels and the swipeable transformation steps. */
+
+/* Used by the showcase's progress line (set inline, so Tailwind won't generate it) */
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Hide scrollbars on sliders (they scroll by touch, arrows and keyboard) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

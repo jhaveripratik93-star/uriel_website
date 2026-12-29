@@ -1,0 +1,17 @@
+/* Round WhatsApp button in the bottom-right corner (templates/partials/whatsapp_button.html).
+   Phones: a 56px round button. From 1024px ("lg:") it also shows the words "Chat on WhatsApp".
+   It sits under the photo viewer (z-50) and the "Get updates" card (z-[90]). */
+
+@layer components {
+  .wa-float {
+    @apply fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-full
+      border border-white/20 bg-[#1f7a4d] text-white no-underline shadow-deep transition duration-300
+      hover:-translate-y-0.5 hover:bg-[#186640] sm:bottom-6 sm:right-6
+      lg:w-auto lg:px-5;
+  }
+  .wa-float-icon { @apply h-[26px] w-[26px] shrink-0; }
+  .wa-float-label { @apply hidden text-[12px] font-semibold uppercase tracking-[0.14em] lg:inline; }
+}
+
+/* Hidden while the "Get updates" card is open (the card sits in the same corner). */
+[data-updates-open] .wa-float { opacity: 0; pointer-events: none; transform: translateY(1rem); }

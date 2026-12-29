@@ -1,0 +1,15 @@
+/* "Get updates" card. Template: templates/partials/updates_signup_card.html.
+   On phones it spans the bottom of the screen; from 640px ("sm:") it sits bottom right, 340px wide. */
+
+@layer components {
+  .updates-card { @apply fixed inset-x-3 bottom-3 z-[90] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[340px]; }
+  /* Heading ("Be the first to see new designs" and "You're on the list."). */
+  .updates-card-heading { @apply font-serif text-[21px] leading-snug; }
+  /* "I'd like to hear about" choices: small pills that turn gold when ticked. */
+  .updates-chip {
+    @apply cursor-pointer select-none rounded-full border border-line-strong bg-ivory-100 px-2.5 py-1 text-[11.5px]
+      text-ink-soft transition hover:border-gold-500
+      has-[:checked]:border-gold-600 has-[:checked]:bg-gold-400 has-[:checked]:text-ink-950
+      has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold-500;
+  }
+}
