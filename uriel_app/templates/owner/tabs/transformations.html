@@ -1,0 +1,68 @@
+{#
+  Owner dashboard → Transformations tab. Shown when its button is pressed (static/js/owner/dashboard.js).
+#}
+  <div data-panel="journeys" hidden class="mt-6 space-y-4">
+    {% if not journeys %}<p class="text-forest-800">No transformations yet.</p>{% endif %}
+    {% for j in journeys %}
+    {%- set fb_parts = [] -%}
+    {%- if j.feedbackText %}{% set _ = fb_parts.append("text") %}{% endif -%}
+    {%- if j.feedbackAudio %}{% set _ = fb_parts.append("voice note") %}{% endif -%}
+    {%- if j.feedbackVideo %}{% set _ = fb_parts.append("video") %}{% endif -%}
+    <article class="border border-forest-700/30 bg-ivory-50 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-serif text-2xl">{{ j.title }}</p>
+          <p class="text-sm text-forest-800">{{ j.category }} · {{ j.createdAt | date_in }} · {{ "Published" if j.published else "Draft" }}
+            · {% if fb_parts %}<span class="font-medium text-ink-900">Customer feedback: {{ fb_parts | join(", ") }}</span>{% else %}No customer feedback yet{% endif %}</p>
+        </div>
+        <div class="flex flex-wrap gap-5 text-xs uppercase tracking-[0.15em]">
+          <button type="button" data-edit="fb-{{ j.id }}" data-label="{{ 'Edit feedback' if fb_parts else 'Add feedback' }}" aria-expanded="false" class="font-semibold text-gold-800 underline">{{ "Edit feedback" if fb_parts else "Add feedback" }}</button>
+          <a href="/admin/preview/{{ j.id }}" target="_blank" rel="noreferrer" class="underline">Preview</a>
+          <button type="button" data-publish="/api/admin/journeys/{{ j.id }}" data-value="{{ 'false' if j.published else 'true' }}" class="underline">{{ "Unpublish" if j.published else "Publish" }}</button>
+          <button type="button" data-delete="/api/admin/journeys/{{ j.id }}" data-confirm="Delete this transformation, its images and feedback clips?" data-ok="Transformation deleted." class="text-red-700 underline">Delete</button>
+        </div>
+      </div>
+
+      {# Step 04 on the website: the customer's words as text, a voice note and/or a video. #}
+      <form data-edit-box="fb-{{ j.id }}" hidden data-api="/api/admin/journeys/{{ j.id }}/feedback" data-method="POST" data-ok="Customer feedback saved." data-after="journeys"
+        class="mt-5 space-y-4 border-t border-forest-700/20 pt-5">
+        <p class="text-sm text-forest-800">Shown as step <strong>04 · The customer's words</strong> after the final piece. Add any mix of text, a voice note and a video. Ask the customer before publishing their words or face.</p>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label for="fbt-{{ j.id }}" class="label">What the customer said</label>
+            <textarea id="fbt-{{ j.id }}" name="feedbackText" rows="3" maxlength="1500" class="field" placeholder="e.g. It is even more beautiful than I imagined.">{{ j.feedbackText or "" }}</textarea>
+          </div>
+          <div>
+            <label for="fba-{{ j.id }}" class="label">Shown as</label>
+            <input id="fba-{{ j.id }}" name="feedbackAuthor" maxlength="80" value="{{ j.feedbackAuthor or '' }}" class="field" placeholder="e.g. Priya, Mumbai">
+            <p class="mt-1 text-xs text-forest-700">First name and city is enough.</p>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="fbau-{{ j.id }}" class="label">Voice note (MP3, M4A, OGG, WAV, WebM, up to 15 MB)</label>
+            {% if j.feedbackAudio %}
+            <audio controls preload="none" class="mb-2 w-full"><source src="{{ j.feedbackAudio }}" type="{{ media_type(j.feedbackAudio) }}"></audio>
+            <label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="removeAudio"> Remove this voice note</label>
+            {% endif %}
+            <input id="fbau-{{ j.id }}" name="feedbackAudio" type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.webm" class="field">
+            {% if j.feedbackAudio %}<p class="mt-1 text-xs text-forest-700">Choosing a new file replaces the current one.</p>{% endif %}
+          </div>
+          <div>
+            <label for="fbv-{{ j.id }}" class="label">Video (MP4, MOV, WebM, up to 60 MB)</label>
+            {% if j.feedbackVideo %}
+            <video controls playsinline preload="none" class="mb-2 max-h-48 w-full bg-black"><source src="{{ j.feedbackVideo }}" type="{{ media_type(j.feedbackVideo) }}"></video>
+            <label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="removeVideo"> Remove this video</label>
+            {% endif %}
+            <input id="fbv-{{ j.id }}" name="feedbackVideo" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="field">
+            <p class="mt-1 text-xs text-forest-700">Short clips (under 1 minute) load fastest for visitors.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn-ink" data-busy-text="Uploading…">Save feedback</button>
+          <button type="button" data-close-edit="fb-{{ j.id }}" class="btn-outline">Cancel</button>
+        </div>
+      </form>
+    </article>
+    {% endfor %}
+  </div>

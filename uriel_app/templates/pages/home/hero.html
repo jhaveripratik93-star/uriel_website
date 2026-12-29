@@ -1,0 +1,102 @@
+{#
+  Home page section. Top of the home page: headline, buttons and "Latest from the atelier" on the left;
+  the "Newly designed" card on the right. Sizes: static/src/pages/home.css.
+#}
+{% from "components/photos.html" import viewable %}
+{# White hero (no breadcrumb on the home page): the owner's information on the left, a smaller
+   "newly designed" card on the right. #}
+<section class="overflow-hidden border-b border-line bg-white">
+  <div class="wrap home-hero">
+    <div class="animate-fade-up">
+      {% if home.eyebrow %}<span class="eyebrow text-gold-700">{{ home.eyebrow }}</span>{% endif %}
+      {%- set first, rest = split_headline(home.headline) -%}
+      <h1 class="h1 mt-5">{% if rest %}{{ first }}, <em>{{ rest }}</em>{% else %}{{ home.headline }}{% endif %}</h1>
+      {% if home.text %}<p class="lead">{{ home.text }}</p>{% endif %}
+
+      <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
+        {% if home.ctaLabel and home.ctaLink %}<a href="{{ home.ctaLink }}" class="btn-gold-main">{{ home.ctaLabel }}</a>{% endif %}
+        <a href="/transformations" class="btn-line text-ink-900">See transformations</a>
+      </div>
+
+      {% if home.updates %}
+      <div class="home-updates rounded-md border border-line bg-ivory-50 shadow-card">
+        <p class="flex items-center gap-2.5 border-b border-line px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-800">
+          <span class="h-1.5 w-1.5 rounded-full bg-gold-600" aria-hidden="true"></span>
+          Latest from the atelier
+        </p>
+        {# Scrolls slowly by itself; pauses on hover or focus (static/js/site/auto-scroll.js). #}
+        <div data-autoscroll tabindex="0" role="region" aria-label="Latest updates"
+          class="no-scrollbar home-updates-list overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-700">
+          <ul class="divide-y divide-line px-5 py-2">
+            {% for u in home.updates %}<li class="py-3 text-[14.5px] leading-relaxed text-ink-900">{{ u }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="home-showcase animate-fade-up [animation-delay:150ms]">
+      <div class="mb-3 flex items-baseline justify-between">
+        <span class="eyebrow">Newly designed</span>
+        <a href="/arrivals" class="link-arrow whitespace-nowrap">View all</a>
+      </div>
+      {% if showcase %}
+        {%- set first_item = showcase[0] -%}
+        {%- set n = showcase|length -%}
+        {%- set data = [] -%}
+        {%- for it in showcase %}{% set _ = data.append({"id": it.id, "title": it.title, "description": it.description or "", "images": it.images, "srcset": srcset(it.images[0]) if it.images else "", "spin": it.spin or false, "categoryName": names.get(it.category, "New design"), "enquire": enquire_url(it), "url": piece_url(it)}) %}{% endfor -%}
+        {#
+          "New designs" showcase: one product card (photo on top, the piece's details below, inside the
+          same card), then one strip with every new piece, the current one highlighted, arrows at the ends.
+        #}
+        <div data-showcase data-items='{{ data | tojson }}' data-interval="6000" role="region" aria-roledescription="carousel" aria-label="New designs">
+          <article class="on-light overflow-hidden rounded-[22px] border border-line bg-ivory-50 shadow-lift">
+            <div data-sc-frame class="relative animate-fade-in">
+              <div data-sc-photo>
+                {{ viewable(first_item.images, first_item.title, first_item.description, first_item.spin,
+                            img_class='aspect-[4/3] w-full object-cover transition duration-700 group-hover/view:scale-[1.03]',
+                            sizes='(min-width: 768px) 360px, 100vw', eager=true) }}
+              </div>
+              <span class="pointer-events-none absolute left-3 top-3 rounded-full bg-gold-400 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-950 backdrop-blur">
+                New design{% if n > 1 %} · <span data-sc-count>01 / {{ n | pad2 }}</span>{% endif %}
+              </span>
+              <span class="pointer-events-none absolute bottom-4 left-4 hidden rounded-full bg-ivory-50/90 px-3 py-1.5 text-[11px] text-ink-900 backdrop-blur sm:inline" aria-hidden="true">Tap to zoom &amp; rotate</span>
+              {% if n > 1 %}
+              <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/40">
+                <span data-sc-progress class="block h-full origin-left scale-x-0 bg-gold-500"></span>
+              </span>
+              {% endif %}
+            </div>
+            <div class="px-5 pb-5 pt-4" aria-live="polite">
+              <p data-sc-cat class="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-700">{{ names.get(first_item.category, "New design") }}</p>
+              <h3 data-sc-title class="home-showcase-title text-ink-900">{{ first_item.title }}</h3>
+              <p data-sc-desc class="mt-1 line-clamp-2 text-[14px] text-ink-muted {{ '' if first_item.description else 'hidden' }}">{{ first_item.description }}</p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a data-sc-link href="{{ enquire_url(first_item) }}" class="btn-ink !px-5 !py-3 !text-[11px]">Enquire about this piece</a>
+                <a data-sc-view href="{{ piece_url(first_item) }}" class="link-arrow">View details</a>
+              </div>
+            </div>
+          </article>
+
+          {% if n > 1 %}
+          {%- set arrow = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line-strong bg-ivory-50 text-ink-900 transition hover:border-gold-600 hover:bg-gold-400 hover:text-ink-950" -%}
+          <div class="mt-3 flex items-center gap-2.5">
+            <button type="button" data-sc-prev aria-label="Previous design" class="{{ arrow }}">←</button>
+            <div data-sc-thumbs class="no-scrollbar flex min-w-0 flex-1 gap-2.5 overflow-x-auto py-1" role="group" aria-label="All new designs">
+              {% for it in showcase %}
+              <button type="button" data-at="{{ loop.index0 }}" aria-label="Show {{ it.title }}" aria-current="{{ 'true' if loop.first else 'false' }}"
+                class="home-showcase-thumb shrink-0 overflow-hidden rounded-md border-2 transition aria-[current=true]:border-gold-500 aria-[current=true]:opacity-100 aria-[current=false]:border-transparent aria-[current=false]:opacity-60 hover:opacity-100">
+                <img src="{{ small_photo(it.images[0]) }}" alt="" loading="lazy" class="h-full w-full object-cover">
+              </button>
+              {% endfor %}
+            </div>
+            <button type="button" data-sc-next aria-label="Next design" class="{{ arrow }}">→</button>
+          </div>
+          {% endif %}
+        </div>
+      {% else %}
+      <div class="flex aspect-[4/3] items-center justify-center rounded-[28px] border border-ink-800/25 text-ink-900">Fresh designs are on their way.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>

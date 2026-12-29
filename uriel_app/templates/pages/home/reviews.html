@@ -1,0 +1,49 @@
+{#
+  Home page section. "What our customers say": up to three customer quotes (step 04 of the published
+  transformations, dashboard → Transformations → Edit feedback) and the Google rating, if the owner
+  entered one (dashboard → Home & About). Hidden when there is neither. Sizes: .reviews-* in
+  static/src/pages/home.css.
+#}
+{%- set reviews = db.site.reviews -%}
+{% if quotes or reviews.googleRating %}
+<section aria-labelledby="reviews-title" class="alt block-pad !py-16 lg:!py-20">
+  <div data-reveal class="wrap">
+    <div class="text-center">
+      <span class="eyebrow">Kind words</span>
+      <h2 id="reviews-title" class="h2 mx-auto max-w-[760px]">What our <em>customers say</em></h2>
+      {% if reviews.googleRating %}
+      {%- set filled = (reviews.googleRating | float) | round | int -%}
+      {%- set rating_label = reviews.googleRating ~ " out of 5 on Google" ~ ((" from " ~ reviews.googleCount ~ " reviews") if reviews.googleCount else "") -%}
+      {% set rating_inner %}
+        <span class="reviews-stars" aria-hidden="true">{% for n in range(5) %}<span class="{{ 'text-gold-600' if n < filled else 'text-gold-600/25' }}">★</span>{% endfor %}</span>
+        <span aria-hidden="true"><strong class="font-semibold text-ink-900">{{ reviews.googleRating }}</strong> on Google{% if reviews.googleCount %} · {{ reviews.googleCount }} reviews{% endif %}</span>
+      {% endset %}
+      {% if reviews.googleUrl %}
+      <a href="{{ reviews.googleUrl }}" target="_blank" rel="noreferrer" class="reviews-rating hover:border-gold-500" aria-label="{{ rating_label }}, read the reviews">{{ rating_inner }}<span aria-hidden="true" class="text-gold-800">→</span></a>
+      {% else %}
+      <p class="reviews-rating" role="img" aria-label="{{ rating_label }}">{{ rating_inner }}</p>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    {% if quotes %}
+    <ul class="reviews-grid {{ 'lg:grid-cols-3' if quotes|length >= 3 else ('md:grid-cols-2 lg:mx-auto lg:max-w-[820px]' if quotes|length == 2 else 'mx-auto max-w-[560px]') }}">
+      {% for j in quotes %}
+      <li class="card reviews-card">
+        <span class="reviews-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote class="reviews-quote">{{ j.feedbackText }}</blockquote>
+        <div class="mt-auto flex items-center gap-3 border-t border-line pt-4">
+          {% set photo = (j.finalImages or [])[0] %}
+          {% if photo %}<img src="{{ small_photo(photo) }}" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-full border border-gold-500/40 object-cover">{% endif %}
+          <div class="min-w-0">
+            {% if j.feedbackAuthor %}<p class="text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800">{{ j.feedbackAuthor }}</p>{% endif %}
+            <a href="/transformations" class="text-[13.5px] text-ink-muted no-underline transition hover:text-ink">{{ j.title }}</a>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

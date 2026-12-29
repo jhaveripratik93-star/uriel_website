@@ -1,0 +1,12 @@
+{#
+  Home page section. "Crafted for every moment": the collection cards.
+#}
+{% from "components/collection_tiles.html" import category_tiles %}
+{% from "components/ui.html" import section_heading %}
+<section aria-labelledby="collections-title" class="block-pad">
+  <div data-reveal class="wrap">
+    {% set t %}Crafted for <em>every moment</em>{% endset %}
+    {{ section_heading("The collections", t, "Rings, earrings, chains and bracelets, each one ready to be made your own.", id="collections-title", class="mb-16") }}
+    {{ category_tiles(cards) }}
+  </div>
+</section>

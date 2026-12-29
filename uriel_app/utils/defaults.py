@@ -25,6 +25,21 @@ DEFAULT_SITE = {
         ),
         "image": "",
     },
+    # "Meet the designer" on the home page. facts: lines like "25+ | years of craft" (shown only if given).
+    "story": {
+        "eyebrow": "Meet the designer",
+        "title": "Every piece starts at Vinay's bench",
+        "text": (
+            "Uriel Diamonds is the custom jewellery studio of Vinay Jewellers. Vinay sketches every "
+            "custom design himself, shares the options with you on WhatsApp or in the shop, and checks "
+            "each stage until the finished piece is in your hands."
+        ),
+        "facts": [],
+        "signature": "Vinay",
+        "image": "",
+    },
+    # Google rating shown above the customer quotes on the home page (only if a rating is given).
+    "reviews": {"googleRating": "", "googleCount": "", "googleUrl": ""},
     "shop": {
         "name": "Uriel Diamonds by Vinay Jewellers",
         "address": "",
@@ -44,3 +59,10 @@ LEGACY_CATEGORY = {"Ring": "rings", "Earrings": "earrings", "Bracelet": "bracele
 REQUEST_TYPES = ["Ring", "Earrings", "Chain", "Bracelet", "Other"]
 TYPE_BY_SLUG = {"rings": "Ring", "earrings": "Earrings", "chains": "Chain", "bracelets": "Bracelet"}
 REQUEST_STATUSES = ["new", "in-progress", "completed"]
+
+# Budget choices on the "Request a design" form (the owner sees the chosen text in the Requests tab).
+BUDGETS = ["Under ₹50,000", "₹50,000 – ₹1 lakh", "₹1 – 2.5 lakh", "Above ₹2.5 lakh", "Not sure yet"]
+
+# What a visitor can ask to hear about in the "Get updates" card. The dashboard's Updates list
+# can show and download each group, e.g. everyone interested in weddings.
+INTERESTS = ["New designs", "Diwali & Dhanteras", "Weddings", "Akshaya Tritiya", "Offers & sales"]

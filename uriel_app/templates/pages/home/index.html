@@ -1,0 +1,20 @@
+{#
+  Home page (/). Each section is its own file in this folder, in this order.
+#}
+{% extends "layouts/base.html" %}
+{# The shop's name, address and phone for Google (utils/seo.py). Data only; it is never run. #}
+{% block structured_data %}<script type="application/ld+json">{{ store_data(db) | tojson }}</script>{% endblock %}
+{% block content %}
+{%- set home = db.site.home -%}
+{%- set names = {} -%}
+{%- for c in db.categories %}{% set _ = names.update({c.slug: c.name}) %}{% endfor -%}
+
+{% include "pages/home/hero.html" %}
+{% include "pages/home/trust_strip.html" %}
+{% include "pages/home/promotion.html" %}
+{% include "pages/home/transformations.html" %}
+{% include "pages/home/reviews.html" %}
+{% include "pages/home/bespoke_process.html" %}
+{% include "pages/home/meet_the_designer.html" %}
+{% include "pages/home/collections.html" %}
+{% endblock %}

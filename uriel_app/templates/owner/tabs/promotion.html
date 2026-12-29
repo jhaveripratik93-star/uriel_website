@@ -1,0 +1,53 @@
+{#
+  Owner dashboard → Promotion tab. Shown when its button is pressed (static/js/owner/dashboard.js).
+#}
+  <div data-panel="promo" hidden>
+    <form data-api="/api/admin/promo" data-method="POST" data-ok="Promotion saved." data-promo-form data-saved-image="{{ promo.image or '' }}" class="mt-6 space-y-5">
+      <p class="text-sm text-forest-800">A banner shown on the home page just below the top section, for offers, festivals or announcements.</p>
+      {%- set ended = promo_has_ended(promo) -%}
+      <p class="text-sm font-medium {{ 'text-forest-800' if promo.get('enabled') and not ended else 'text-red-700' }}">
+        {% if promo.get('headline') and promo.get('enabled') and ended %}Hidden: the end date ({{ promo_end_label(promo) }}) has passed. Choose a new end date, or clear it, and save.
+        {% elif promo.get('headline') and promo.get('enabled') %}Now showing on the home page{% if promo.get('endsAt') %} until the end of {{ promo_end_label(promo) }}{% endif %}. <a href="/#promotion" target="_blank" rel="noreferrer" class="underline">See it ↗</a>
+        {% elif promo.get('headline') %}Currently hidden: tick the box below and save to show it.
+        {% else %}No promotion yet.{% endif %}
+      </p>
+      <label class="flex items-center gap-2 rounded-md border border-line bg-ivory-100 px-4 py-3 text-sm font-medium"><input type="checkbox" name="enabled" {{ 'checked' if promo.get('enabled', true) }}> Show this promotion on the home page</label>
+      <div>
+        <label for="eyebrow" class="label">Small label (optional)</label>
+        <input id="eyebrow" name="eyebrow" maxlength="60" value="{{ promo.eyebrow or '' }}" placeholder="e.g. Festive offer" class="field">
+      </div>
+      <div>
+        <label for="headline" class="label">Headline *</label>
+        <input id="headline" name="headline" required maxlength="120" value="{{ promo.headline or '' }}" class="field">
+      </div>
+      <div>
+        <label for="text" class="label">Message</label>
+        <textarea id="text" name="text" rows="3" maxlength="500" class="field">{{ promo.text or '' }}</textarea>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="ctaLabel" class="label">Button text</label>
+          <input id="ctaLabel" name="ctaLabel" maxlength="30" value="{{ promo.ctaLabel or '' }}" placeholder="Request a design" class="field">
+        </div>
+        <div>
+          <label for="ctaLink" class="label">Button link</label>
+          <input id="ctaLink" name="ctaLink" maxlength="300" value="{{ promo.ctaLink or '' }}" placeholder="/request or https://..." class="field">
+        </div>
+      </div>
+      <div>
+        <label for="endsAt" class="label">Last day of the offer (optional)</label>
+        <input id="endsAt" name="endsAt" type="date" value="{{ promo.endsAt or '' }}" class="field sm:max-w-[260px]">
+        <p class="mt-1 text-xs text-forest-700">The banner counts down ("Ends in 3 days") and hides itself after this day (India time). Leave empty for no end date.</p>
+      </div>
+      <div>
+        <label for="promoImage" class="label">Banner image (optional)</label>
+        <input id="promoImage" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field">
+        {% if promo.image %}<label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="removeImage"> Remove current image</label>{% endif %}
+      </div>
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">Save promotion</button>
+    </form>
+    <div class="mt-8 border border-gold-500">
+      <p class="bg-gold-400 px-4 py-2 text-xs uppercase tracking-[0.25em] text-ink-950">Live preview · Promotion banner <span class="opacity-70">(not saved until you click Save)</span></p>
+      <div class="overflow-hidden bg-ivory-100" data-promo-preview></div>
+    </div>
+  </div>

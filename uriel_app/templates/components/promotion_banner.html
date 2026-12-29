@@ -1,0 +1,36 @@
+{#
+  The promotion banner (home page, and the live preview in the dashboard).
+  With an end date it shows a countdown ("Ends in 3 days 4 hrs", static/js/site/countdown.js);
+  without JavaScript it shows "Offer ends 31 Dec 2026".
+  Sizes (space above/below, photo size, headline): the .promo-* classes in static/src/pages/home.css.
+  Keep static/js/owner/live-previews.js in step when changing the layout here.
+#}
+
+{# Promotion: text on one side, a small framed photo on the other. Compact, so visitors keep scrolling. #}
+{% macro promo_banner(promo) -%}
+{% if promo and promo.headline %}
+<section aria-label="Promotion" class="promo-section">
+  <div class="wrap promo-grid {{ 'promo-grid-photo' if promo.image else 'text-center' }}">
+    <div>
+      {% if promo.eyebrow %}<span class="eyebrow">{{ promo.eyebrow }}</span>{% endif %}
+      <h2 class="promo-title {{ '' if promo.image else 'mx-auto max-w-[760px]' }}">{{ promo.headline }}</h2>
+      {% if promo.text %}<p class="promo-text {{ '' if promo.image else 'mx-auto' }}">{{ promo.text }}</p>{% endif %}
+      <div class="promo-actions {{ '' if promo.image else 'justify-center' }}">
+        {% if promo_end_iso(promo) %}
+        <p class="promo-countdown" data-countdown="{{ promo_end_iso(promo) }}" role="timer" aria-live="off">
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-600" aria-hidden="true"></span>
+          <span data-countdown-text>Offer ends {{ promo_end_label(promo) }}</span>
+        </p>
+        {% endif %}
+        {% if promo.ctaLabel and promo.ctaLink %}<a href="{{ promo.ctaLink }}" class="btn-ink">{{ promo.ctaLabel }}</a>{% endif %}
+      </div>
+    </div>
+    {% if promo.image %}
+    <div class="promo-photo-box">
+      <img src="{{ promo.image }}"{% if srcset(promo.image) %} srcset="{{ srcset(promo.image) }}" sizes="(min-width: 1024px) 400px, 100vw"{% endif %} alt="{{ promo.headline }}" loading="lazy" decoding="async" class="shimmer shot promo-photo">
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,64 @@
+{#
+  Photos that open the full-screen viewer, and a photo with small thumbnails under it.
+#}
+
+{#
+  One <img> with its smaller copies (srcset), so phones download a smaller file.
+  attrs: extra attributes written as they are, e.g. 'data-viewer-img'.
+#}
+{% macro photo(src, alt='', class='', sizes='100vw', eager=false, attrs='') -%}
+{%- set copies = srcset(src) -%}
+<img src="{{ src }}"{% if copies %} srcset="{{ copies }}" sizes="{{ sizes }}"{% endif %} alt="{{ alt }}" {{ 'fetchpriority="high"' if eager else 'loading="lazy"' }} decoding="async" class="{{ class }}" {{ attrs | safe }}>
+{%- endmacro %}
+
+{#
+  A photo that opens the full-screen viewer (static/js/site/photo-viewer.js) when clicked.
+  spin: the photos are a 360-degree turntable sequence. hover_alt: fade in the 2nd photo on hover.
+#}
+{#
+  sizes: how wide the photo is shown, so the browser picks the right smaller copy
+  (utils/photo_sizes.py), e.g. "(min-width: 1024px) 25vw, 100vw". eager: load at once (top of the page).
+#}
+{% macro viewable(images, title='', caption='', spin=false, index=0, class='', img_class='', hover_alt=false, is_new=false, festive=false, alt=none, sizes='(min-width: 1024px) 33vw, 100vw', eager=false) -%}
+{%- set list = images | select | list -%}
+{%- if list -%}
+{%- set at = [index, list|length - 1] | min -%}
+<button type="button" data-viewer data-images='{{ list | tojson }}' data-index="{{ at }}" data-title="{{ title }}" data-caption="{{ caption }}" data-spin="{{ 'true' if spin else 'false' }}"
+  aria-haspopup="dialog" aria-label="View {{ title or 'photo' }} larger"
+  class="group/view relative block w-full cursor-zoom-in overflow-hidden {{ class }}">
+  {{ photo(list[at], title if alt is none else alt, 'shimmer ' ~ img_class, sizes, eager, 'data-viewer-img') }}
+  {% if hover_alt and list|length > 1 and not spin %}
+  {{ photo(list[1], '', 'absolute inset-0 h-full w-full opacity-0 transition-opacity duration-700 group-hover/view:opacity-100 ' ~ img_class, sizes, false, 'aria-hidden="true"') }}
+  {% endif %}
+  <span aria-hidden="true" class="pointer-events-none absolute bottom-4 right-4 flex h-9 w-9 items-center justify-center bg-ivory-50/90 text-sm text-ink opacity-0 backdrop-blur transition duration-300 group-hover/view:opacity-100 group-focus-visible/view:opacity-100">⤢</span>
+  {% if is_new or festive %}
+  <span class="pointer-events-none absolute left-3 top-3 flex gap-1.5">
+    {% if is_new %}<span class="rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-950">New</span>{% endif %}
+    {% if festive %}<span class="rounded-full bg-ink-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-50">Festive</span>{% endif %}
+  </span>
+  {% endif %}
+  {% if spin and list|length > 2 %}
+  <span aria-hidden="true" class="pointer-events-none absolute bottom-4 left-4 bg-ivory-50/90 px-2.5 py-1 text-[10px] tracking-[0.2em] text-ink backdrop-blur">360°</span>
+  {% endif %}
+</button>
+{%- endif -%}
+{%- endmacro %}
+
+{# One photo in a small white frame, shown whole (not cropped); click for the full-size viewer. Thumbnails when there are several.
+   Used by the transformation steps; photo height: .tf-photo in static/src/pages/transformations.css. #}
+{% macro image_switcher(images, label, highlight=false) -%}
+<div class="group" data-switcher>
+  {{ viewable(images, label, class='overflow-hidden rounded-md border border-line bg-white p-1.5' ~ (' !border-gold-500' if highlight else ''),
+              img_class='tf-photo w-full animate-fade-in object-contain', sizes='(min-width: 768px) 25vw, 80vw') }}
+  {% if images|length > 1 %}
+  <div class="mt-2 flex gap-1.5" role="group" aria-label="{{ label }} photos">
+    {% for src in images %}
+    <button type="button" data-switch-to="{{ loop.index0 }}" data-srcset="{{ srcset(src) }}" aria-label="Show photo {{ loop.index }}" aria-current="{{ 'true' if loop.first else 'false' }}"
+      class="tf-thumb overflow-hidden rounded border bg-white transition aria-[current=true]:border-gold-500 aria-[current=true]:opacity-100 aria-[current=false]:border-line aria-[current=false]:opacity-60 hover:opacity-100">
+      <img src="{{ small_photo(src) }}" alt="" loading="lazy" class="h-full w-full object-cover">
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,59 @@
+{#
+  Small shared building blocks: the logo, breadcrumb bar, dark/ivory page header, section headings, icons.
+#}
+
+{# Text logo until the client supplies the real logo file. A small diamond mark sits beside the name. #}
+{% macro logo(light=true) -%}
+<a href="/" aria-label="Uriel by Vinay Jewellers - home" class="flex shrink-0 items-center no-underline">
+  <img src="{{ url_for('static', filename='img/logo-header-light.png' if light else 'img/logo-header.png') }}" alt="Uriel by Vinay Jewellers" width="314" height="128" class="h-[46px] w-auto sm:h-[50px]">
+</a>
+{%- endmacro %}
+
+{# items: [(label, href or none)]. The last item is the current page. dark: kept for old calls; the bar looks the same everywhere. #}
+{% macro breadcrumb(items, dark=false) -%}
+<nav aria-label="Breadcrumb" class="border-b border-line bg-ivory-50">
+  <ol class="wrap flex flex-wrap items-center gap-x-2.5 gap-y-1 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+    {% for label, href in items %}
+    <li class="flex items-center gap-2.5">
+      {% if loop.last %}
+      <span aria-current="page" class="font-semibold text-ink-900">{{ label }}</span>
+      {% else %}
+      <a href="{{ href }}" class="no-underline transition hover:text-gold-800">{{ label }}</a>
+      <span aria-hidden="true" class="text-gold-600">/</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{# Ivory page header for inner pages. title is HTML (it may contain <em>). caller() adds extra content. #}
+{% macro page_hero(crumbs, eyebrow, title, intro='', image='') -%}
+{{ breadcrumb(crumbs, dark=true) }}
+<section class="hero-bg relative isolate overflow-hidden">
+  {% if image %}
+  <img src="{{ image }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-20">
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-ivory-100/50 via-ivory-100/85 to-ivory-100" aria-hidden="true"></div>
+  {% endif %}
+  <div class="wrap pb-20 pt-14 text-center sm:pb-24 sm:pt-20">
+    {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+    <h1 class="h1 mx-auto mt-5 max-w-[860px]">{{ title }}</h1>
+    {% if intro %}<p class="lead mx-auto">{{ intro }}</p>{% endif %}
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+</section>
+{%- endmacro %}
+
+{# Centred section title: eyebrow, serif heading with an italic accent (title is HTML), lead text. #}
+{% macro section_heading(eyebrow, title, intro='', id='', class='') -%}
+<div class="text-center {{ class }}">
+  {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+  <h2 {% if id %}id="{{ id }}"{% endif %} class="h2 mx-auto max-w-[760px]">{{ title }}</h2>
+  {% if intro %}<p class="lead mx-auto">{{ intro }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Line icon for the shop information rows. #}
+{% macro icon(d='', body='') -%}
+<span class="icon-tile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ico h-5 w-5 stroke-current" aria-hidden="true">{% if d %}<path d="{{ d }}" />{% else %}{{ body | safe }}{% endif %}</svg></span>
+{%- endmacro %}

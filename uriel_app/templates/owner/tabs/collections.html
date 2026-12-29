@@ -1,0 +1,43 @@
+{#
+  Owner dashboard → Collections tab. Shown when its button is pressed (static/js/owner/dashboard.js).
+#}
+  {% macro category_form(c, uid, submit_label, url, method, ok) %}
+  <form data-api="{{ url }}" data-method="{{ method }}" data-ok="{{ ok }}" class="space-y-4 border border-forest-700/30 bg-ivory-50 p-5">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="{{ uid }}-name" class="label">Name *</label>
+        <input id="{{ uid }}-name" name="name" required maxlength="40" value="{{ c.name if c else '' }}" class="field">
+      </div>
+      <div class="sm:col-span-2">
+        <label for="{{ uid }}-desc" class="label">Text shown at the top of this category</label>
+        <textarea id="{{ uid }}-desc" name="description" rows="2" maxlength="600" class="field">{{ c.description if c else '' }}</textarea>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-end gap-5">
+      {% if c and c.image %}<img src="{{ c.image }}" alt="{{ c.name }} cover" class="h-16 w-16 object-cover">{% endif %}
+      <div class="min-w-0 flex-1">
+        <label for="{{ uid }}-img" class="label">Cover photo (optional, otherwise the first piece is used)</label>
+        <input id="{{ uid }}-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="field">
+      </div>
+      {% if c and c.image %}<label class="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="removeImage"> Remove cover</label>{% endif %}
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">{{ submit_label }}</button>
+      {% if c %}
+      <span class="text-sm text-forest-800">{{ plural(counts.get(c.slug, 0), 'piece') }}</span>
+      <button type="button" data-delete="/api/admin/categories/{{ c.slug }}" data-confirm='Delete the "{{ c.name }}" category?' data-ok="Category deleted." class="text-xs uppercase tracking-[0.15em] text-red-700 underline">Delete category</button>
+      {% endif %}
+    </div>
+  </form>
+  {% endmacro %}
+
+  <div data-panel="collections" hidden class="mt-6 space-y-8">
+    <p class="text-sm text-forest-800">These are the categories on the Collections page. Edit the text visitors see at the top of each one.</p>
+    <div class="space-y-4">
+      {% for c in categories %}{{ category_form(c, "c-" ~ c.slug, "Save", "/api/admin/categories/" ~ c.slug, "PUT", "Category saved.") }}{% endfor %}
+    </div>
+    <section aria-labelledby="add-cat">
+      <h2 id="add-cat" class="mb-3 font-serif text-2xl">Add a category</h2>
+      {{ category_form(none, "c-new", "Add category", "/api/admin/categories", "POST", "Category added.") }}
+    </section>
+  </div>

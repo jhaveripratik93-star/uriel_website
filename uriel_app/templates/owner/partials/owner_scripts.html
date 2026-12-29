@@ -1,0 +1,2 @@
+{# Scripts of the owner pages (list: OWNER_SCRIPTS in utils/assets.py). #}
+{% for js in owner_scripts %}<script src="{{ asset(js) }}" defer></script>{% endfor %}

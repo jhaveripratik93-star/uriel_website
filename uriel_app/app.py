@@ -3,7 +3,6 @@
 Run locally:   python run_dev.py            (http://127.0.0.1:5000)
 Production:    gunicorn -c gunicorn.conf.py app:app
 """
-import hashlib
 import os
 import re
 from datetime import datetime, timedelta
@@ -18,9 +17,12 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
-from routes import admin, api, public  # noqa: E402  (needs the environment loaded first)
-from utils.defaults import TYPE_BY_SLUG  # noqa: E402
-from utils.media import media_type  # noqa: E402
+from routes import api, files, owner_pages, pages, seo  # noqa: E402  (needs the environment loaded first)
+from utils import campaigns, photo_sizes  # noqa: E402
+from utils import seo as seo_helpers  # noqa: E402
+from utils.defaults import INTERESTS, TYPE_BY_SLUG  # noqa: E402
+from utils.assets import BEFORE_PAINT_SCRIPT, OWNER_SCRIPTS, SITE_SCRIPTS, asset_version  # noqa: E402
+from utils.feedback_clips import media_type  # noqa: E402
 from utils.storage import read_db  # noqa: E402
 
 csrf = CSRFProtect()
@@ -77,9 +79,11 @@ def create_app():
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     csrf.init_app(app)
 
-    app.register_blueprint(public.bp)
+    app.register_blueprint(pages.bp)
+    app.register_blueprint(files.bp)
     app.register_blueprint(api.bp)
-    app.register_blueprint(admin.bp)
+    app.register_blueprint(owner_pages.bp)
+    app.register_blueprint(seo.bp)
 
     register_template_helpers(app)
     register_errors(app)
@@ -96,17 +100,6 @@ def create_app():
         return resp
 
     return app
-
-
-def asset_version(static_folder):
-    digest = hashlib.sha256()
-    for name in ("css/site.css", "js/site.js", "js/admin.js", "js/early.js"):
-        try:
-            with open(os.path.join(static_folder, name), "rb") as fh:
-                digest.update(fh.read())
-        except FileNotFoundError:
-            pass
-    return digest.hexdigest()[:10]
 
 
 def register_template_helpers(app):
@@ -157,6 +150,28 @@ def register_template_helpers(app):
 
     app.add_template_global(media_type)
 
+    # Smaller photo copies (utils/photo_sizes.py), page addresses and Google data (utils/seo.py),
+    # promotion end dates (utils/campaigns.py).
+    app.add_template_global(photo_sizes.srcset, "srcset")
+    app.add_template_global(photo_sizes.small, "small_photo")
+    app.add_template_global(seo_helpers.piece_url, "piece_url")
+    app.add_template_global(seo_helpers.absolute_url, "absolute_url")
+    app.add_template_global(seo_helpers.share_image_url, "share_image_url")
+    app.add_template_global(seo_helpers.store_data, "store_data")
+    app.add_template_global(campaigns.promo_has_ended, "promo_has_ended")
+    app.add_template_global(campaigns.end_label, "promo_end_label")
+    app.add_template_global(campaigns.end_iso, "promo_end_iso")
+    app.add_template_global(INTERESTS, "interest_options")
+
+    # CSS/JS links with the ?v= version tag (utils/assets.py lists the script files).
+    @app.template_global()
+    def asset(path):
+        return f"/static/{path}?v={app.config.get('ASSET_VERSION', '1')}"
+
+    app.add_template_global(SITE_SCRIPTS, "site_scripts")
+    app.add_template_global(OWNER_SCRIPTS, "owner_scripts")
+    app.add_template_global(BEFORE_PAINT_SCRIPT, "before_paint_script")
+
     @app.template_global()
     def plural(n, word):
         return f"{n} {word}" + ("" if n == 1 else "s")
@@ -175,28 +190,30 @@ def register_errors(app):
         msg = "This page has expired. Please reload it and try again."
         if wants_json():
             return jsonify(error=msg), 400
-        return render_template("error.html", db=read_db(), code=400, message=msg), 400
+        return render_template("pages/error.html", db=read_db(), code=400, message=msg), 400
 
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(e):
         msg = "The upload is too large. Please send fewer or smaller photos (8 MB each)."
         if wants_json():
             return jsonify(error=msg), 413
-        return render_template("error.html", db=read_db(), code=413, message=msg), 413
+        return render_template("pages/error.html", db=read_db(), code=413, message=msg), 413
 
     @app.errorhandler(HTTPException)
     def http_error(e):
         if wants_json():
             return jsonify(error=e.description or e.name), e.code
         message = "This page could not be found." if e.code == 404 else e.description
-        return render_template("error.html", db=read_db(), code=e.code, message=message), e.code
+        db = read_db()
+        cards = pages.category_cards(db) if e.code == 404 else []  # "Popular collections" on the 404 page
+        return render_template("pages/error.html", db=db, code=e.code, message=message, cards=cards), e.code
 
     @app.errorhandler(Exception)
     def server_error(e):
         app.logger.exception("Unhandled error")
         if wants_json():
             return jsonify(error="Something went wrong. Please try again."), 500
-        return render_template("error.html", db=read_db(), code=500, message="Something went wrong. Please try again."), 500
+        return render_template("pages/error.html", db=read_db(), code=500, message="Something went wrong. Please try again."), 500
 
 
 app = create_app()

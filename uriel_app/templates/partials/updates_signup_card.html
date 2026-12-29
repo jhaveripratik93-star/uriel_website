@@ -1,0 +1,45 @@
+{#
+  "Get updates" card: slides in at the bottom right after a short delay (static/js/site/updates-signup.js).
+  It never covers the page centre and never blocks scrolling or clicks elsewhere.
+  Closing it hides it for 14 days; signing up hides it for good (stored in the visitor's browser).
+  "Get updates" in the menu opens it at any time.
+  Position, width and heading size: static/src/features/updates-signup.css.
+#}
+<aside data-updates data-auto="{{ 'true' if updates_auto else 'false' }}" hidden aria-labelledby="updates-title"
+  class="updates-card translate-y-4 opacity-0 transition duration-500 ease-out data-[open]:translate-y-0 data-[open]:opacity-100">
+  <div class="card relative px-5 pb-5 pt-4 shadow-deep">
+    <button type="button" data-updates-close aria-label="Close" class="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-lg text-ink-muted transition hover:bg-ivory-200 hover:text-ink-900">✕</button>
+
+    <div data-updates-form-box>
+      <span class="eyebrow !text-[10px]">Stay in the loop</span>
+      <h2 id="updates-title" class="updates-card-heading mt-1.5 pr-8 text-ink-900">Be the first to see new designs</h2>
+      <p class="mt-1 text-[13.5px] text-ink-muted">Festive collections and offers on WhatsApp. No spam.</p>
+      <form data-updates-form action="/api/subscribe" method="post" class="mt-4 space-y-2.5" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+        <label for="upd-name" class="sr-only">Your name</label>
+        <input id="upd-name" name="name" required maxlength="80" autocomplete="name" placeholder="Your name" class="field !py-2.5 !text-[14px]">
+        <label for="upd-phone" class="sr-only">Mobile number</label>
+        <input id="upd-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Mobile number (WhatsApp)" class="field !py-2.5 !text-[14px]">
+        {# Optional interests: the owner can message each group separately (dashboard → Updates list). #}
+        <fieldset class="pt-1">
+          <legend class="mb-1.5 text-[11.5px] text-ink-muted">I'd like to hear about (optional)</legend>
+          <div class="flex flex-wrap gap-1.5">
+            {% for i in interest_options %}
+            <label class="updates-chip"><input type="checkbox" name="interests" value="{{ i }}" class="sr-only">{{ i }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <p data-updates-error role="alert" hidden class="text-[13px] text-red-700"></p>
+        <button type="submit" class="btn-gold-main w-full !py-3 !text-[11px]" data-busy-text="Saving…">Get updates</button>
+        <p class="text-[11.5px] leading-snug text-ink-muted">By signing up you agree that Uriel Diamonds may message you on this number. Ask us any time to stop.</p>
+      </form>
+    </div>
+
+    <div data-updates-thanks hidden role="status" class="py-2 pr-8">
+      <span class="eyebrow !text-[10px]">Thank you</span>
+      <p class="updates-card-heading mt-1.5 text-ink-900">You're on the list.</p>
+      <p class="mt-1 text-[13.5px] text-ink-muted">We'll message you when new designs arrive.</p>
+    </div>
+  </div>
+</aside>

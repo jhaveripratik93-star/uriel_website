@@ -1,0 +1,69 @@
+{#
+  Frame of every page: <head>, the top bar (partials/site_header.html), the page itself,
+  About + shop details, footer and the Get updates card. Pages fill {% block content %}.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Uriel Diamonds by Vinay Jewellers | Bespoke Diamond Jewellery{% endblock %}</title>
+  <meta name="description" content="{% block description %}Bespoke diamond rings, earrings, chains and bracelets designed for you by Vinay Jewellers. Share your idea and see it become a finished jewel.{% endblock %}">
+  <meta name="theme-color" content="#9bbab5">
+  {#- Link previews on WhatsApp, Facebook, Instagram and X: title, text and a photo.
+      A page sets its photo with {% block share_image %}/path/to/photo.jpg{% endblock %}. -#}
+  {%- set share_title = self.title() | trim -%}
+  {%- set share_text = self.description() | trim -%}
+  {%- set share_photo = share_image_url(self.share_image() | trim) -%}
+  {% if not request_path.startswith('/admin') %}
+  <link rel="canonical" href="{{ absolute_url(request_path) }}">
+  <meta property="og:type" content="{% block share_type %}website{% endblock %}">
+  <meta property="og:site_name" content="Uriel Diamonds by Vinay Jewellers">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:url" content="{{ absolute_url(request_path) }}">
+  <meta property="og:title" content="{{ share_title }}">
+  <meta property="og:description" content="{{ share_text }}">
+  <meta property="og:image" content="{{ share_photo }}">
+  <meta property="og:image:alt" content="{{ share_title }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title }}">
+  <meta name="twitter:description" content="{{ share_text }}">
+  <meta name="twitter:image" content="{{ share_photo }}">
+  {% endif %}
+  {% block meta %}{% endblock %}
+  {#- Information for Google (schema.org). Pages add theirs in this block; it is data, not a script. -#}
+  {% block structured_data %}{% endblock %}
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="{{ url_for('static', filename='img/icon-512.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  {# Safety net if site.css cannot load (blocked network, failed upload): photos and icons keep a
+     sane size, so the page stays readable instead of showing giant images. site.css overrides it. #}
+  <style>img,svg{max-width:100%;height:auto}svg:not([width]){width:1.25rem;height:1.25rem}</style>
+  <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+  {# Marks the page as "JavaScript on" before it is drawn, so scroll-in effects never flash. #}
+  <script src="{{ asset(before_paint_script) }}"></script>
+  {% for js in site_scripts %}<script src="{{ asset(js) }}" defer></script>{% endfor %}
+  {% block head %}{% endblock %}
+</head>
+{#- Blocks a page can fill without showing anything: share_image (photo for link previews) and
+    whatsapp_text (the message the WhatsApp button starts with). -#}
+{%- if false %}{% block share_image %}{% endblock %}{% block whatsapp_text %}Hello Uriel Diamonds, I would like to know more about your jewellery.{% endblock %}{% endif -%}
+<body class="flex min-h-screen flex-col">
+  <a href="#main" class="absolute -left-[999px] top-2 z-[200] rounded bg-gold-400 px-3.5 py-2 text-ink-950 focus:left-2">Skip to content</a>
+
+  {% include "partials/site_header.html" %}
+
+  <main id="main" class="flex-1">{% block content %}{% endblock %}</main>
+
+  {% if not request_path.startswith('/admin') %}
+    {% include "partials/about_and_shop.html" %}
+  {% endif %}
+  {% include "partials/site_footer.html" %}
+  {# Not on the owner pages. On the request form it only opens from the menu (that form already asks for the same details). #}
+  {% if not request_path.startswith('/admin') %}{% set updates_auto = request_path != '/request' %}{% include "partials/updates_signup_card.html" %}{% endif %}
+  {# Round WhatsApp button in the bottom corner. The message is written for the page, e.g. the piece's name. #}
+  {% if not request_path.startswith('/admin') %}{% set wa_text = self.whatsapp_text() | striptags %}{% include "partials/whatsapp_button.html" %}{% endif %}
+</body>
+</html>

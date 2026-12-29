@@ -1,0 +1,29 @@
+{#
+  Error pages. "Page not found" (404) also shows the collections, so the visitor can carry on browsing.
+  cards comes from app.py (only for 404).
+#}
+{% extends "layouts/base.html" %}
+{% from "components/collection_tiles.html" import category_tiles %}
+{% block title %}{{ 'Page not found' if code == 404 else 'Something went wrong' }} | Uriel Diamonds{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="hero-bg">
+  <div class="wrap {{ 'pb-16 pt-20 sm:pt-24' if cards else 'py-28' }} text-center">
+    <span class="eyebrow">{{ 'Error ' ~ code if code != 404 else 'Page not found' }}</span>
+    <h1 class="h1 mx-auto mt-5 max-w-[760px]">{% if code == 404 %}This page is <em>not here</em>.{% else %}Something <em>went wrong</em>.{% endif %}</h1>
+    <p class="lead mx-auto">{% if code == 404 %}The link may be old, or the piece is no longer shown. Here are some places to continue.{% else %}{{ message }}{% endif %}</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href="/" class="btn-gold-main">Go to the home page</a>
+      <a href="/arrivals" class="btn-line text-ink-900">See new designs</a>
+    </div>
+  </div>
+</section>
+{% if cards %}
+<section aria-labelledby="popular-title" class="block-pad !pt-14">
+  <div class="wrap">
+    <h2 id="popular-title" class="mb-10 text-center font-serif text-[28px]">Popular <em class="italic text-gold-700">collections</em></h2>
+    {{ category_tiles(cards) }}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

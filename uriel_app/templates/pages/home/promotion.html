@@ -1,0 +1,7 @@
+{#
+  Home page section. The promotion banner, when it is switched on in the dashboard (Promotion tab)
+  and its end date (if any) has not passed. show_promo comes from routes/pages.py.
+#}
+{% from "components/promotion_banner.html" import promo_banner %}
+{# Promotion from the owner dashboard: near the top, straight after the trust strip. #}
+{% if show_promo %}<div id="promotion">{{ promo_banner(db.promo) }}</div>{% endif %}

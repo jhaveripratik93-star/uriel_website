@@ -1,0 +1,27 @@
+{#
+  The collection cards (Rings, Earrings, ...) on the home page and Collections page.
+#}
+
+{# Category cards in a 1px-line grid. large: two per row with taller photos (Collections page). #}
+{% macro category_tiles(cards, large=false) -%}
+<ul class="grid list-none gap-6 {{ 'sm:grid-cols-2' if large else 'sm:grid-cols-2 lg:grid-cols-4' }}">
+  {% for c in cards %}
+  <li class="card card-hover">
+    <a href="/collections/{{ c.slug }}" class="group flex h-full flex-col no-underline">
+      <div class="overflow-hidden">
+        {% if c.cover %}
+        <img src="{{ c.cover }}"{% if srcset(c.cover) %} srcset="{{ srcset(c.cover) }}" sizes="{{ '(min-width: 640px) 50vw, 100vw' if large else '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw' }}"{% endif %} alt="" loading="lazy" decoding="async" class="shimmer w-full object-cover transition duration-700 group-hover:scale-105 {{ 'aspect-[16/10]' if large else 'aspect-[4/3]' }}">
+        {% else %}
+        <div class="bg-ivory-200 {{ 'aspect-[16/10]' if large else 'aspect-[4/3]' }}"></div>
+        {% endif %}
+      </div>
+      <div class="flex flex-1 flex-col {{ 'p-9' if large else 'p-7' }}">
+        <h3 class="{{ 'text-[30px]' if large else 'text-[22px]' }}">{{ c.name }}</h3>
+        {% if c.description %}<p class="mt-2 text-[14.5px] text-ink-muted">{{ c.description }}</p>{% endif %}
+        <span class="link-arrow mt-auto pt-5">{{ plural(c.count, 'design') }}</span>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}

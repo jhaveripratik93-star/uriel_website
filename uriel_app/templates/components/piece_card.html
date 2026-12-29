@@ -1,0 +1,28 @@
+{#
+  One piece of jewellery as a card (collection pages, New & Festive, "You may also like").
+#}
+{% from "components/photos.html" import viewable %}
+
+{# One piece of jewellery as a card: photo (click for the viewer), name (links to the piece's own page),
+   the owner's text, and links to the piece page and the enquiry form. #}
+{% macro item_card(item, category_name='', show_category=true, sizes='(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw') -%}
+{%- set url = piece_url(item) -%}
+<article class="card card-hover group flex h-full flex-col">
+  {% if item.images %}
+  {{ viewable(item.images, item.title, item.description, item.spin, hover_alt=true, is_new=item.isNew, festive=item.festive, sizes=sizes,
+              img_class='aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]') }}
+  {% else %}
+  <div class="aspect-[4/3] w-full bg-ivory-200"></div>
+  {% endif %}
+  <div class="flex flex-1 flex-col p-6">
+    {% if show_category and category_name %}<span class="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-700">{{ category_name }}</span>{% endif %}
+    <h3 class="mt-1.5 text-[21px]"><a href="{{ url }}" class="no-underline transition hover:text-gold-800">{{ item.title or 'Design name' }}</a></h3>
+    {% if item.description %}<p class="mt-2 line-clamp-3 text-[14.5px] text-ink-muted">{{ item.description }}</p>{% endif %}
+    {# Two links, one under the other, so they fit even in the narrow 4-across cards. #}
+    <div class="mt-auto flex flex-col items-start gap-2.5 pt-5">
+      <a href="{{ url }}" class="link-arrow" aria-label="View details of {{ item.title }}">View details</a>
+      <a href="{{ enquire_url(item) }}" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted underline decoration-line-strong underline-offset-4 transition hover:text-ink">Enquire about this piece</a>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

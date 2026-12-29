@@ -1,0 +1,94 @@
+{#
+  Owner dashboard → Pieces tab. Shown when its button is pressed (static/js/owner/dashboard.js).
+#}
+  {% macro item_form(item, uid, submit_label, url, method, ok) %}
+  <form data-api="{{ url }}" data-method="{{ method }}" data-ok="{{ ok }}" class="space-y-4" {% if not item %}data-item-preview{% endif %}>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label for="{{ uid }}-title" class="label">Name *</label>
+        <input id="{{ uid }}-title" name="title" required maxlength="100" value="{{ item.title if item else '' }}" class="field">
+      </div>
+      <div>
+        <label for="{{ uid }}-cat" class="label">Category *</label>
+        <select id="{{ uid }}-cat" name="category" class="field">
+          {% for c in db.categories %}<option value="{{ c.slug }}" {{ 'selected' if item and item.category == c.slug }}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="{{ uid }}-desc" class="label">Text shown to visitors</label>
+      <textarea id="{{ uid }}-desc" name="description" rows="3" maxlength="800" class="field" placeholder="Metal, stones, what makes this piece special…">{{ item.description if item else '' }}</textarea>
+    </div>
+    <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <label class="flex items-center gap-2"><input type="checkbox" name="isNew" {{ 'checked' if (item.isNew if item else true) }}> Show in New arrivals</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="festive" {{ 'checked' if item and item.festive }}> Show in Festive collection</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="spin" data-spin-toggle {{ 'checked' if item and item.spin }}> Photos are a 360° turntable sequence</label>
+    </div>
+    <p data-spin-hint class="text-xs text-forest-700" {{ '' if item and item.spin else 'hidden' }}>Upload the photos in order, taken all the way around the piece (at least 8 works best). Visitors can then drag to spin it.</p>
+    <div>
+      <label for="{{ uid }}-img" class="label">{{ "Add more photos" if item else "Photos *" }} (up to 8 at a time, JPG/PNG/WebP, 8 MB each)</label>
+      <input id="{{ uid }}-img" name="images" type="file" multiple {{ '' if item else 'required' }} accept="image/jpeg,image/png,image/webp" class="field">
+    </div>
+    {% if item %}
+    <fieldset>
+      <legend class="label">Current photos (tick to remove)</legend>
+      <div class="flex flex-wrap gap-3">
+        {% for src in item.images %}
+        <label class="block text-center text-xs">
+          <img src="{{ src }}" alt="Photo {{ loop.index }}" class="h-16 w-16 object-cover">
+          <input type="checkbox" name="removeImages" value="{{ src }}" class="mt-1" aria-label="Remove photo {{ loop.index }}">
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="btn-ink" data-busy-text="Saving…">{{ submit_label }}</button>
+      {% if item %}<button type="button" data-close-edit="{{ item.id }}" class="btn-outline">Cancel</button>{% endif %}
+    </div>
+    {% if not item %}
+    <div class="mt-6 border border-gold-500">
+      <p class="bg-gold-400 px-4 py-2 text-xs uppercase tracking-[0.25em] text-ink-950">Live preview <span class="opacity-70">(not saved until you click the button)</span></p>
+      <div class="max-w-xs bg-ivory-100 p-4">
+        <div data-preview-card></div>
+        <p data-preview-empty class="mt-2 text-xs text-forest-700">Choose photos to see them here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </form>
+  {% endmacro %}
+
+  <div data-panel="items" hidden class="mt-6 space-y-10">
+    <section aria-labelledby="add-item">
+      <h2 id="add-item" class="font-serif text-2xl">Add a piece</h2>
+      <p class="mb-4 text-sm text-forest-800">Pieces appear in their category under Collections. Tick New or Festive to also show them on those pages (new ones also appear on the home page).</p>
+      {{ item_form(none, "new", "Add to website", "/api/admin/items", "POST", "Item added to the website.") }}
+    </section>
+
+    <section aria-labelledby="all-items">
+      <h2 id="all-items" class="font-serif text-2xl">All pieces ({{ items|length }})</h2>
+      <div class="mt-4 space-y-3">
+        {% if not items %}<p class="text-forest-800">No pieces yet.</p>{% endif %}
+        {% for it in items %}
+        <article class="border border-forest-700/30 bg-ivory-50 p-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <img src="{{ it.images[0] if it.images else '' }}" alt="" class="h-16 w-16 object-cover">
+            <div class="min-w-0 flex-1">
+              <p class="font-serif text-xl">{{ it.title }}</p>
+              <p class="text-sm text-forest-800">
+                {{ names.get(it.category, it.category) }} · {{ plural(it.images|length, 'photo') }}{% if it.isNew %} · New{% endif %}{% if it.festive %} · Festive{% endif %}{% if it.spin %} · 360°{% endif %}
+              </p>
+            </div>
+            <div class="flex gap-5 text-xs uppercase tracking-[0.15em]">
+              <button type="button" data-edit="{{ it.id }}" aria-expanded="false" class="underline">Edit</button>
+              <button type="button" data-delete="/api/admin/items/{{ it.id }}" data-confirm='Remove "{{ it.title }}" from the website?' data-ok="Item removed." class="text-red-700 underline">Remove</button>
+            </div>
+          </div>
+          <div data-edit-box="{{ it.id }}" hidden class="mt-4 border-t border-forest-700/20 pt-4">
+            {{ item_form(it, "e-" ~ it.id, "Save changes", "/api/admin/items/" ~ it.id, "PUT", "Item updated.") }}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>

@@ -1,0 +1,84 @@
+{#
+  Owner dashboard → Home & About tab. Shown when its button is pressed (static/js/owner/dashboard.js).
+#}
+  {% macro field(id, label, hint='') %}
+  <div>
+    <label for="{{ id }}" class="label">{{ label }}</label>
+    {{ caller() }}
+    {% if hint %}<p class="mt-1 text-xs text-forest-700">{{ hint }}</p>{% endif %}
+  </div>
+  {% endmacro %}
+  {%- set home, about, shop = site.home, site.about, site.shop -%}
+  <form data-panel="site" hidden data-api="/api/admin/site" data-method="POST" data-ok="Saved. Open the live site to see the changes." class="mt-6 space-y-10">
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Home page (left side)</legend>
+      <p class="text-sm text-forest-800">The information beside the "New Designs" slider at the top of the home page.</p>
+      {% call field("home_eyebrow", "Small label") %}<input id="home_eyebrow" name="home_eyebrow" maxlength="60" value="{{ home.eyebrow }}" class="field">{% endcall %}
+      {% call field("home_headline", "Headline *", "A comma splits the headline into two lines, e.g. “Your imagination, set in diamonds.”") %}<input id="home_headline" name="home_headline" required maxlength="120" value="{{ home.headline }}" class="field">{% endcall %}
+      {% call field("home_text", "Short text") %}<textarea id="home_text" name="home_text" rows="3" maxlength="400" class="field">{{ home.text }}</textarea>{% endcall %}
+      {% call field("home_updates", "Latest updates (one per line)", "These scroll automatically in a box on the home page. Leave empty to hide the box.") %}<textarea id="home_updates" name="home_updates" rows="5" maxlength="2400" class="field">{{ home.updates | join("\n") }}</textarea>{% endcall %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call field("home_ctaLabel", "Button text") %}<input id="home_ctaLabel" name="home_ctaLabel" maxlength="30" value="{{ home.ctaLabel }}" class="field">{% endcall %}
+        {% call field("home_ctaLink", "Button link", "Starts with / or https://") %}<input id="home_ctaLink" name="home_ctaLink" maxlength="300" value="{{ home.ctaLink }}" class="field">{% endcall %}
+      </div>
+    </fieldset>
+
+    {%- set story, reviews = site.story, site.reviews -%}
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Meet the designer (home page)</legend>
+      <p class="text-sm text-forest-800">A section about Vinay, below "How your jewel comes to life". A photo of Vinay at work or in the shop looks best. Leave the text empty to hide the section.</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call field("story_eyebrow", "Small label") %}<input id="story_eyebrow" name="story_eyebrow" maxlength="60" value="{{ story.eyebrow }}" class="field">{% endcall %}
+        {% call field("story_signature", "Signature", "Shown in italics under the text, e.g. Vinay") %}<input id="story_signature" name="story_signature" maxlength="60" value="{{ story.signature }}" class="field">{% endcall %}
+      </div>
+      {% call field("story_title", "Title", "A comma puts the second part in gold italics.") %}<input id="story_title" name="story_title" maxlength="120" value="{{ story.title }}" class="field">{% endcall %}
+      {% call field("story_text", "Text", "2 or 3 sentences. Leave a blank line between paragraphs.") %}<textarea id="story_text" name="story_text" rows="4" maxlength="1200" class="field">{{ story.text }}</textarea>{% endcall %}
+      {% call field("story_facts", "Facts (optional, up to 3, one per line)", "Number | words, e.g. “25+ | years of craft” or “1,000+ | custom pieces”. Only write facts that are true.") %}<textarea id="story_facts" name="story_facts" rows="3" maxlength="300" class="field" placeholder="25+ | years of craft">{% for f in story.facts %}{{ f.value }} | {{ f.label }}{{ "\n" if not loop.last }}{% endfor %}</textarea>{% endcall %}
+      <div class="flex flex-wrap items-end gap-5">
+        {% if story.image %}<img src="{{ story.image }}" alt="Current photo" class="h-16 w-16 object-cover">{% endif %}
+        <div class="min-w-0 flex-1">
+          {% call field("story_image", "Photo of Vinay (optional, portrait works best)") %}<input id="story_image" name="story_image" type="file" accept="image/jpeg,image/png,image/webp" class="field">{% endcall %}
+        </div>
+        {% if story.image %}<label class="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="story_removeImage"> Remove photo</label>{% endif %}
+      </div>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Google rating (home page)</legend>
+      <p class="text-sm text-forest-800">Shown above the customer quotes. Copy the rating from the shop's Google Business Profile. Leave empty to hide it.</p>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {% call field("reviews_googleRating", "Rating", "e.g. 4.8") %}<input id="reviews_googleRating" name="reviews_googleRating" inputmode="decimal" maxlength="5" value="{{ reviews.googleRating }}" class="field">{% endcall %}
+        {% call field("reviews_googleCount", "Number of reviews", "e.g. 120") %}<input id="reviews_googleCount" name="reviews_googleCount" inputmode="numeric" maxlength="8" value="{{ reviews.googleCount }}" class="field">{% endcall %}
+        {% call field("reviews_googleUrl", "Link to the reviews", "Starts with https://") %}<input id="reviews_googleUrl" name="reviews_googleUrl" maxlength="500" value="{{ reviews.googleUrl }}" class="field">{% endcall %}
+      </div>
+      <p class="text-xs text-forest-700">Customer quotes come from step 04 of each transformation (Transformations tab → Edit feedback).</p>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">About section (every page)</legend>
+      {% call field("about_title", "Title") %}<input id="about_title" name="about_title" maxlength="120" value="{{ about.title }}" class="field">{% endcall %}
+      {% call field("about_text", "Text", "Leave a blank line between paragraphs.") %}<textarea id="about_text" name="about_text" rows="6" maxlength="3000" class="field">{{ about.text }}</textarea>{% endcall %}
+      <div class="flex flex-wrap items-end gap-5">
+        {% if about.image %}<img src="{{ about.image }}" alt="Current about photo" class="h-16 w-16 object-cover">{% endif %}
+        <div class="min-w-0 flex-1">
+          {% call field("about_image", "Photo (optional)") %}<input id="about_image" name="about_image" type="file" accept="image/jpeg,image/png,image/webp" class="field">{% endcall %}
+        </div>
+        {% if about.image %}<label class="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="about_removeImage"> Remove photo</label>{% endif %}
+      </div>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+      <legend class="font-serif text-2xl">Shop information (every page)</legend>
+      {% call field("shop_name", "Shop name") %}<input id="shop_name" name="shop_name" maxlength="100" value="{{ shop.name }}" class="field">{% endcall %}
+      {% call field("shop_address", "Address") %}<textarea id="shop_address" name="shop_address" rows="3" maxlength="300" class="field">{{ shop.address }}</textarea>{% endcall %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% call field("shop_phone", "Phone") %}<input id="shop_phone" name="shop_phone" maxlength="30" value="{{ shop.phone }}" class="field">{% endcall %}
+        {% call field("shop_whatsapp", "WhatsApp number", "With country code, e.g. +919876543210") %}<input id="shop_whatsapp" name="shop_whatsapp" maxlength="20" value="{{ shop.whatsapp }}" class="field">{% endcall %}
+        {% call field("shop_email", "Email") %}<input id="shop_email" name="shop_email" type="email" maxlength="120" value="{{ shop.email }}" class="field">{% endcall %}
+        {% call field("shop_instagram", "Instagram username", "Without the @") %}<input id="shop_instagram" name="shop_instagram" maxlength="60" value="{{ shop.instagram }}" class="field">{% endcall %}
+      </div>
+      {% call field("shop_hours", "Opening hours", "One line per day or range.") %}<textarea id="shop_hours" name="shop_hours" rows="3" maxlength="300" class="field">{{ shop.hours }}</textarea>{% endcall %}
+      {% call field("shop_mapUrl", "Map link", "A Google Maps share link, starting with https://") %}<input id="shop_mapUrl" name="shop_mapUrl" maxlength="500" value="{{ shop.mapUrl }}" class="field">{% endcall %}
+    </fieldset>
+    <button type="submit" class="btn-ink" data-busy-text="Saving…">Save changes</button>
+  </form>

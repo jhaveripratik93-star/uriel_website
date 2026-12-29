@@ -1,0 +1,26 @@
+{#
+  Home page section. "How your jewel comes to life": the five steps. Edit the words in the list below.
+#}
+{%- set process_steps = [
+    ("Share your idea", "A photo, a sketch or a few words"),
+    ("Vinay designs", "Customised options made for you"),
+    ("You choose", "Refine it together until it is right"),
+    ("Hand-crafted", "Made in gold with chosen diamonds"),
+    ("Yours forever", "Delivered, ready to be treasured"),
+] -%}
+<section aria-labelledby="loop-title" class="sage-band on-sage block-pad">
+  <div data-reveal class="wrap text-center">
+    <span class="eyebrow">The bespoke process</span>
+    <h2 id="loop-title" class="h2">How your jewel <em>comes to life</em></h2>
+    <ol class="mt-16 grid list-none gap-9 lg:grid-cols-5 lg:gap-0">
+      {% for t, d in process_steps %}
+      <li class="relative px-5">
+        {% if not loop.first %}<span class="absolute left-0 top-7 hidden h-px w-full -translate-x-1/2 bg-gold-600/50 lg:block" aria-hidden="true"></span>{% endif %}
+        <span class="relative z-[1] mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold-600 bg-ivory-50 font-serif text-[22px] text-ink-800">{{ loop.index }}</span>
+        <strong class="mt-5 block font-serif text-[19px] font-medium text-ink-950">{{ t }}</strong>
+        <span class="mt-1.5 block text-sm text-ink-900">{{ d }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

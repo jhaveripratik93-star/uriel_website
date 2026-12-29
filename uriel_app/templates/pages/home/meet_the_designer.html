@@ -1,0 +1,40 @@
+{#
+  Home page section. "Meet the designer": a photo of Vinay, a few lines about him, his signature and
+  up to three facts (e.g. "25+ years of craft"). All of it is edited in the dashboard → Home & About.
+  Hidden when the text is empty. Sizes: .story-* in static/src/pages/home.css.
+#}
+{%- set story = db.site.story -%}
+{% if story.text %}
+<section aria-labelledby="story-title" class="block-pad !pb-10 lg:!pb-12">
+  <div data-reveal class="wrap grid items-center gap-12 {{ 'lg:grid-cols-[0.9fr_1.1fr] lg:gap-[72px]' if story.image else '' }}">
+    {% if story.image %}
+    <div class="offset-panel story-photo">
+      <img src="{{ story.image }}"{% if srcset(story.image) %} srcset="{{ srcset(story.image) }}" sizes="(min-width: 1024px) 40vw, 100vw"{% endif %} alt="{{ story.signature or 'The designer' }}" loading="lazy" decoding="async" class="shimmer shot aspect-[4/5] w-full object-cover">
+    </div>
+    {% endif %}
+    <div class="{{ '' if story.image else 'mx-auto max-w-[760px] text-center' }}">
+      {% if story.eyebrow %}<span class="eyebrow">{{ story.eyebrow }}</span>{% endif %}
+      {%- set first, rest = split_headline(story.title) -%}
+      <h2 id="story-title" class="h2">{% if rest %}{{ first }}, <em>{{ rest }}</em>{% else %}{{ story.title }}{% endif %}</h2>
+      <div class="story-text {{ '' if story.image else 'mx-auto' }}">
+        {% for p in story.text | paragraphs %}<p>{{ p }}</p>{% endfor %}
+      </div>
+      {% if story.signature %}<p class="story-signature">— {{ story.signature }}</p>{% endif %}
+      {% if story.facts %}
+      <dl class="story-facts {{ 'justify-center' if not story.image else '' }}">
+        {% for f in story.facts %}
+        <div class="story-fact">
+          <dt class="story-fact-value">{{ f.value }}</dt>
+          <dd class="story-fact-label">{{ f.label }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+      <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 {{ '' if story.image else 'justify-center' }}">
+        <a href="/request" class="btn-ink">Share your idea with Vinay</a>
+        <a href="/transformations" class="link-arrow">See his transformations</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

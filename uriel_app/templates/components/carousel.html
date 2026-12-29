@@ -1,0 +1,25 @@
+{#
+  Swipeable slider with arrows and dots (static/js/site/carousel.js).
+#}
+
+{#
+  Swipeable slider with arrows, dots and optional autoplay (static/js/site/carousel.js).
+  item_class sets how many slides are visible, e.g. "basis-full sm:basis-[calc((100%-2rem)/2)]".
+  Usage: {% call(x) carousel(list, "Label", item_class) %}...{% endcall %}
+#}
+{% macro carousel(items, label, item_class='basis-full', autoplay=0) -%}
+<div role="region" aria-roledescription="carousel" aria-label="{{ label }}" data-carousel data-autoplay="{{ autoplay }}" class="group/car relative">
+  <div data-track tabindex="0" aria-label="{{ label }} slides"
+    class="no-scrollbar flex snap-x snap-mandatory gap-8 overflow-x-auto scroll-smooth outline-none focus-visible:ring-2 focus-visible:ring-ink-700">
+    {% for x in items %}
+    <div role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ items|length }}" class="min-w-0 shrink-0 snap-start {{ item_class }}">
+      {{ caller(x) }}
+    </div>
+    {% endfor %}
+  </div>
+  {%- set arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ivory-50/95 text-lg text-ink shadow-card backdrop-blur transition hover:border-gold-500 hover:bg-gold-500 hover:text-ivory-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 data-[on]:flex" -%}
+  <button type="button" data-prev aria-label="Previous" class="{{ arrow }} -left-2 sm:-left-5">←</button>
+  <button type="button" data-next aria-label="Next" class="{{ arrow }} -right-2 sm:-right-5">→</button>
+  <div data-dots class="mt-10 hidden justify-center gap-2 data-[on]:flex" role="group" aria-label="{{ label }} pages"></div>
+</div>
+{%- endmacro %}

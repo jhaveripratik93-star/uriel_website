@@ -24,7 +24,7 @@ DB_FILE = os.path.join(DATA_DIR, "db.json")
 UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
 LOCK_FILE = os.path.join(DATA_DIR, ".db.lock")
 
-# pushSubscriptions: the owner's phones that receive a notification for each new request (utils/push.py).
+# pushSubscriptions: the owner's phones that receive a notification for each new request (utils/phone_notifications.py).
 # subscribers: visitors who left their name and mobile in the "Get updates" card, to hear about new designs.
 EMPTY = {"requests": [], "journeys": [], "promo": None, "categories": [], "items": [], "site": None, "pushSubscriptions": [], "subscribers": []}
 
@@ -102,7 +102,7 @@ def _normalise(parsed):
 
     s = parsed.get("site") or {}
     db["site"] = {
-        part: {**copy.deepcopy(DEFAULT_SITE[part]), **(s.get(part) or {})} for part in ("home", "about", "shop")
+        part: {**copy.deepcopy(DEFAULT_SITE[part]), **(s.get(part) or {})} for part in DEFAULT_SITE
     }
     return db
 

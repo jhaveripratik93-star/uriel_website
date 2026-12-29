@@ -1,0 +1,58 @@
+{#
+  Owner dashboard (/admin when signed in). Each tab is a file in templates/owner/tabs/.
+#}
+{% extends "layouts/base.html" %}
+{% block title %}Owner Dashboard | Uriel Diamonds{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% include "owner/partials/app_install_tags.html" %}{% endblock %}
+{% block content %}
+{%- set requests = db.requests -%}
+{%- set journeys = db.journeys -%}
+{%- set items = db['items'] -%}
+{%- set categories = db.categories -%}
+{%- set promo = db.promo or {} -%}
+{%- set site = db.site -%}
+{%- set accept = "image/jpeg,image/png,image/webp" -%}
+
+{#
+  How this page works (static/js/owner/dashboard.js and live-previews.js):
+  - The tab buttons show one panel at a time; the open tab is kept in the address (#items).
+  - Every form with data-api sends its fields to the JSON API with fetch, shows any error,
+    and on success reloads the page with a confirmation message.
+#}
+<section class="mx-auto max-w-5xl px-6 py-12" data-dashboard>
+  <input type="hidden" id="csrf" value="{{ csrf_token() }}">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="font-serif text-4xl">Owner Dashboard</h1>
+    <div class="flex items-center gap-5 text-xs uppercase tracking-[0.2em]">
+      <a href="/" target="_blank" rel="noreferrer" class="border border-forest-800 px-4 py-2 hover:bg-forest-800 hover:text-ivory-200">View live site ↗</a>
+      <button type="button" data-logout class="underline">Log out</button>
+    </div>
+  </div>
+  <p class="mt-2 text-sm text-forest-800">Edits show a live preview below each form. After saving, use "View live site" to see the real home page.</p>
+  <p class="mt-1 text-sm text-forest-800">Every photo you upload is saved at the same size, 1600 × 1200 (landscape). Taller or wider photos are trimmed to fit, keeping the jewellery in frame. Landscape photos with the piece in the centre work best.</p>
+
+  {% include "owner/partials/notifications_panel.html" %}
+
+  {%- set tabs = [("requests", "Requests (%d)" % requests|length), ("new", "New transformation"), ("journeys", "Transformations (%d)" % journeys|length), ("items", "Pieces (%d)" % items|length), ("collections", "Collections"), ("site", "Home & About"), ("promo", "Promotion"), ("subscribers", "Updates list (%d)" % db.subscribers|length)] -%}
+  <div class="mt-6 flex flex-wrap gap-3" role="group" aria-label="Sections">
+    {% for id, label in tabs %}
+    <button type="button" data-tab="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+      class="px-5 py-2 text-xs uppercase tracking-[0.2em] aria-pressed:bg-forest-800 aria-pressed:text-ivory-200 [&:not([aria-pressed=true])]:border [&:not([aria-pressed=true])]:border-forest-800 [&:not([aria-pressed=true])]:text-forest-800">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <p data-notice-error role="alert" class="mt-5 text-sm text-red-700" hidden></p>
+  <p data-notice-ok role="status" class="mt-5 text-sm text-forest-700" hidden></p>
+
+  {% include "owner/tabs/requests.html" %}
+  {% include "owner/tabs/new_transformation.html" %}
+  {% include "owner/tabs/transformations.html" %}
+  {% include "owner/tabs/pieces.html" %}
+  {% include "owner/tabs/collections.html" %}
+  {% include "owner/tabs/home_and_about.html" %}
+  {% include "owner/tabs/updates_list.html" %}
+  {% include "owner/tabs/promotion.html" %}
+
+</section>
+{% include "owner/partials/owner_scripts.html" %}
+{% endblock %}

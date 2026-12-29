@@ -1,0 +1,78 @@
+{#
+  A transformation: 01 request, 02 customisation, 03 final piece, 04 customer's words.
+  Sizes (photo height, step heading, text): the .tf-* classes in static/src/pages/transformations.css.
+#}
+{% from "components/photos.html" import image_switcher %}
+
+{# One step: a top line, a large serif number, a title, then the photo and text. #}
+{% macro journey_step(num, title, images, text, final=false) -%}
+<li class="tf-step border-t pt-5 {{ 'border-gold-500' if final else 'border-line' }}">
+  <div class="tf-step-head">
+    <span class="tf-step-number {{ 'text-gold-500' if final else 'text-gold-500/45' }}" aria-hidden="true">{{ num }}</span>
+    <h4 class="tf-step-heading">{{ title }}</h4>
+  </div>
+  <div class="mt-3">
+    {% if images %}
+    {{ image_switcher(images, title, highlight=final) }}
+    {% else %}
+    <div class="overflow-hidden rounded-md border border-line bg-white p-1.5 flex tf-photo items-center justify-center text-sm text-ink-muted">Coming soon</div>
+    {% endif %}
+  </div>
+  {% if text %}<p class="tf-step-text {{ 'text-ink-soft' if final else 'text-ink-muted' }}">{{ text }}</p>{% endif %}
+</li>
+{%- endmacro %}
+
+{# Step 04: the customer's own words - a quote, a voice note and/or a video. #}
+{% macro feedback_step(j) -%}
+<li class="tf-step border-t border-gold-500 pt-5">
+  <div class="tf-step-head">
+    <span class="tf-step-number text-gold-500" aria-hidden="true">04</span>
+    <h4 class="tf-step-heading">The customer's words</h4>
+  </div>
+  <div class="mt-3 space-y-3">
+    {% if j.feedbackVideo %}
+    <video controls playsinline preload="metadata" class="tf-photo w-full rounded-md border border-line bg-black object-contain" aria-label="Video from {{ j.feedbackAuthor or 'the customer' }}">
+      <source src="{{ j.feedbackVideo }}" type="{{ media_type(j.feedbackVideo) }}">
+      <a href="{{ j.feedbackVideo }}">Watch the video</a>
+    </video>
+    {% endif %}
+    {% if j.feedbackText %}
+    <figure class="rounded-md border border-line bg-white px-4 py-3">
+      <span class="block font-serif text-[30px] leading-[0.6] text-gold-500" aria-hidden="true">&ldquo;</span>
+      <blockquote class="tf-quote mt-1 whitespace-pre-line text-ink-900">{{ j.feedbackText }}</blockquote>
+      {% if j.feedbackAuthor %}<figcaption class="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-800">{{ j.feedbackAuthor }}</figcaption>{% endif %}
+    </figure>
+    {% elif j.feedbackAuthor %}
+    <p class="text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800">{{ j.feedbackAuthor }}</p>
+    {% endif %}
+    {% if j.feedbackAudio %}
+    <div class="rounded-md border border-line bg-white px-3 py-2.5">
+      <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">Voice note</p>
+      <audio controls preload="metadata" class="w-full" aria-label="Voice note from {{ j.feedbackAuthor or 'the customer' }}">
+        <source src="{{ j.feedbackAudio }}" type="{{ media_type(j.feedbackAudio) }}">
+        <a href="{{ j.feedbackAudio }}">Listen to the voice note</a>
+      </audio>
+    </div>
+    {% endif %}
+  </div>
+</li>
+{%- endmacro %}
+
+{# The transformation: what the client asked for, how Vinay customised it, the finished piece,
+   and (when the owner has added it) what the customer said. #}
+{% macro journey_card(j) -%}
+<article>
+  <header class="text-center">
+    <span class="eyebrow">{{ j.category }}</span>
+    <h3 class="tf-title">{{ j.title }}</h3>
+  </header>
+  {%- set has_feedback = j.feedbackText or j.feedbackAudio or j.feedbackVideo -%}
+  {# Always one row: 01 to 04 side by side from tablet width up. On phones the same row scrolls sideways (swipe), each step ~80% wide so the next one peeks in. #}
+  <ol aria-label="Steps, swipe to see all" class="no-scrollbar -mx-6 mt-7 flex list-none snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto px-6 pb-2 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 {{ 'md:grid-cols-4 md:gap-x-5 lg:gap-x-8' if has_feedback else 'md:grid-cols-3 md:gap-x-10' }}">
+    {{ journey_step("01", "The request", j.requestImages, j.requestText) }}
+    {{ journey_step("02", "Vinay's customisation", j.customImages, j.customNote) }}
+    {{ journey_step("03", "The final piece", j.finalImages, j.finalNote, final=not has_feedback) }}
+    {% if has_feedback %}{{ feedback_step(j) }}{% endif %}
+  </ol>
+</article>
+{%- endmacro %}

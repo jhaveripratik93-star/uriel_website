@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+{% from "components/collection_tiles.html" import category_tiles %}
+{% from "components/ui.html" import page_hero %}
+{% block title %}Collections | Uriel Diamonds{% endblock %}
+{% block content %}
+{% set t %}Choose <em>your jewel</em>{% endset %}
+{{ page_hero([("Home", "/"), ("Collections", none)], "The collections", t, "Every piece can be made your own. Select a collection to see what Vinay has designed.") }}
+<section class="block-pad">
+  <div class="wrap">{{ category_tiles(cards, large=true) }}</div>
+</section>
+{% endblock %}
