@@ -81,12 +81,14 @@
         box.replaceChildren(el("p", "p-6 text-sm text-forest-800", "Type a headline to see the banner."));
         return;
       }
-      const section = el("section", "bg-ivory-200 py-[84px] sm:py-[120px]");
-      const grid = el("div", "wrap grid items-center gap-12 " + (image ? "lg:grid-cols-[1fr_1.15fr] lg:gap-[72px]" : "text-center"));
+      // Same classes as templates/components/promotion_banner.html (sizes in static/src/pages/home.css).
+      const section = el("section", "promo-section");
+      const grid = el("div", "wrap promo-grid " + (image ? "promo-grid-photo" : "text-center"));
       const text = el("div");
       if (f.eyebrow.value.trim()) text.append(el("span", "eyebrow", f.eyebrow.value.trim()));
-      text.append(el("h2", "h2 " + (image ? "" : "mx-auto max-w-[760px]"), headline));
-      if (f.text.value.trim()) text.append(el("p", "lead " + (image ? "" : "mx-auto"), f.text.value.trim()));
+      text.append(el("h2", "promo-title " + (image ? "" : "mx-auto max-w-[760px]"), headline));
+      if (f.text.value.trim()) text.append(el("p", "promo-text " + (image ? "" : "mx-auto"), f.text.value.trim()));
+      const actions = el("div", "promo-actions " + (image ? "" : "justify-center"));
       if (f.endsAt && f.endsAt.value) {
         // Same wording as the site's countdown (static/js/site/countdown.js), counted to the end of that day in India.
         const left = Date.parse(f.endsAt.value + "T00:00:00+05:30") + 86400000 - Date.now();
@@ -94,13 +96,14 @@
         const chip = el("p", "promo-countdown");
         chip.append(el("span", "h-1.5 w-1.5 shrink-0 rounded-full bg-gold-600"),
           el("span", "", left <= 0 ? "This offer has ended" : days >= 1 ? `Ends in ${days} day${days === 1 ? "" : "s"}` : "Last day"));
-        text.append(chip);
+        actions.append(chip);
       }
-      if (f.ctaLabel.value.trim() && f.ctaLink.value.trim()) text.append(el("span", "btn-ink mt-9", f.ctaLabel.value.trim()));
+      if (f.ctaLabel.value.trim() && f.ctaLink.value.trim()) actions.append(el("span", "btn-ink", f.ctaLabel.value.trim()));
+      if (actions.childElementCount) text.append(actions);
       grid.append(text);
       if (image) {
-        const pic = el("div", "offset-panel rev flex justify-center");
-        const img = el("img", "shot aspect-[4/3] w-full object-cover");
+        const pic = el("div", "promo-photo-box");
+        const img = el("img", "shot promo-photo");
         img.src = image;
         img.alt = headline;
         pic.append(img);

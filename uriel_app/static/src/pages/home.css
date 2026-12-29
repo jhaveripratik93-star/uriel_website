@@ -43,8 +43,23 @@
   .story-fact-label { @apply mt-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-muted; }
 }
 
-/* Promotion banner: "Ends in 3 days" (templates/components/promotion_banner.html). */
+/* Promotion banner (templates/components/promotion_banner.html). Kept compact so the whole banner
+   fits on one desktop screen and visitors keep scrolling. */
 @layer components {
-  .promo-countdown { @apply mt-6 inline-flex items-center gap-2.5 rounded-full border border-gold-600/40 bg-ivory-50 px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800; }
+  /* Space above and below the banner: 40px on phones, 48px on desktop. */
+  .promo-section { @apply bg-ivory-200 py-10 lg:py-12; }
+  /* Text on the left (wider), photo on the right; stacked on phones and tablets. */
+  .promo-grid { @apply grid items-center gap-6 lg:gap-8; }
+  .promo-grid-photo { @apply lg:grid-cols-[1.4fr_0.6fr] lg:gap-14; }
+  .promo-title { @apply mt-3 font-serif text-[28px] leading-[1.15] sm:text-[34px] lg:text-[38px]; }
+  .promo-text { @apply mt-3 max-w-[600px] text-[16px] leading-relaxed text-ink-soft; }
+  .promo-actions { @apply mt-6 flex flex-wrap items-center gap-x-5 gap-y-3; }
+  /* The photo: on desktop at most 400px wide in a 16:10 shape; on phones and tablets a short
+     strip (twice as wide as tall, at most 480px wide). */
+  .promo-photo-box { @apply mx-auto w-full max-w-[480px] lg:mx-0 lg:ml-auto lg:max-w-[400px]; }
+  .promo-photo { @apply aspect-[2/1] w-full object-cover lg:aspect-[16/10]; }
+
+  /* "Ends in 3 days". */
+  .promo-countdown { @apply inline-flex items-center gap-2.5 rounded-full border border-gold-600/40 bg-ivory-50 px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-800; }
   .promo-countdown[data-urgent] { @apply border-gold-600 bg-gold-400 text-ink-950; }
 }
