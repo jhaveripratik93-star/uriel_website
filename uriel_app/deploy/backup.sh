@@ -10,7 +10,8 @@ mkdir -p backups
 
 STAMP="$(date +%Y%m%d_%H%M%S)"
 OUT="backups/uriel_data_$STAMP.tar.gz"
-tar --exclude='data/.db.lock' --exclude='data/*.tmp' -czf "$OUT" data
+# data/variants holds smaller copies of the photos; the site makes them again when needed.
+tar --exclude='data/.db.lock' --exclude='data/*.tmp' --exclude='data/variants' -czf "$OUT" data
 
 # Keep the backup only if it can be read back and contains a valid db.json.
 if tar -xOzf "$OUT" data/db.json | python3 -c 'import json, sys; json.load(sys.stdin)'; then

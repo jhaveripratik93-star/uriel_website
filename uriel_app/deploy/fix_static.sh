@@ -21,7 +21,7 @@ echo "==> 1/3  Read permission for nginx (user: $NGINX_USER)"
 # Every folder on the way needs "enter" (x) for other users; the files need "read" (r).
 chmod o+x /opt "$APP_DIR"
 chmod -R a+rX "$APP_DIR/static"
-for f in css/site.css js/site.js js/early.js fonts/inter-latin-wght-normal.woff2; do
+for f in css/site.css js/site/core.js js/site/before-paint.js fonts/inter-latin-wght-normal.woff2; do
   if runuser -u "$NGINX_USER" -- test -r "$APP_DIR/static/$f"; then
     echo "  OK      $f is readable by $NGINX_USER"
   else
@@ -57,7 +57,7 @@ fetch() {  # fetch <path>  -> "code content-type" over HTTPS if it answers, else
   fi
   curl -s -o /dev/null -w "%{http_code} %{content_type} (http)" --max-time 10 -H "Host: ${DOMAIN:-localhost}" "http://127.0.0.1$path"
 }
-for check in "/static/css/site.css text/css" "/static/js/site.js javascript" "/static/fonts/inter-latin-wght-normal.woff2 font" "/ text/html"; do
+for check in "/static/css/site.css text/css" "/static/js/site/core.js javascript" "/static/fonts/inter-latin-wght-normal.woff2 font" "/ text/html"; do
   path="${check%% *}"; want="${check##* }"
   got="$(fetch "$path")"
   if [[ "$got" == 200* && "$got" == *"$want"* ]]; then

@@ -294,13 +294,17 @@ npm run build:css    # writes static/css/site.css
 | Path | Purpose |
 |---|---|
 | `app.py` | Flask app: settings, security headers, error pages |
-| `routes/public.py` | Public pages, photo and sample-image URLs, `/health` |
-| `routes/api.py` | JSON endpoints for the request form and the dashboard |
-| `routes/admin.py` | Owner login/dashboard and transformation preview |
+| `routes/pages.py` | Public pages (home, collections, transformations, request form) |
+| `routes/files.py` | Photo and sample-image URLs, `/sw.js`, `/health` |
+| `routes/api/` | JSON endpoints, one file per feature (requests, pieces, promotion, ...) |
+| `routes/owner_pages.py` | Owner login/dashboard, app install page and transformation preview |
+| `routes/seo.py` | `/robots.txt` and `/sitemap.xml` for Google |
+| `utils/photo_sizes.py` | Smaller WebP copies of photos for phones, kept in `data/variants/` (not backed up; made again when needed) |
+| `utils/seo.py`, `utils/campaigns.py` | Link previews and Google data; promotion end dates |
 | `utils/storage.py` | Reads and saves `data/db.json` (locked, crash-safe writes) |
-| `utils/images.py` | Photo checks, smart crop to 1600 × 1200, JPEG re-save |
+| `utils/photos.py` | Photo checks, smart crop to 1600 × 1200, JPEG re-save |
 | `utils/auth.py` | Owner password, session, login limit |
-| `templates/` | Jinja pages and shared pieces (`_macros.html`) |
-| `static/js/site.js` | Photo viewer, sliders, showcase, request form |
-| `static/js/admin.js` | Dashboard tabs, forms and live previews |
+| `templates/` | Jinja pages (`pages/`, `owner/`) and shared pieces (`components/`, `partials/`); see `templates/README.md` |
+| `static/js/site/` | One file per feature: photo viewer, sliders, showcase, request form, updates card |
+| `static/js/owner/` | Owner app: login, dashboard tabs and forms, notifications, live previews, service worker |
 | `deploy/` | `server_setup.sh`, `redeploy.sh`, `backup.sh`, service and nginx files |
